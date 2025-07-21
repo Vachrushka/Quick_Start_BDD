@@ -1,6 +1,5 @@
 package ru.lanit.at.steps.web;
 
-
 import com.codeborne.selenide.Selenide;
 import com.codeborne.selenide.WebDriverRunner;
 import io.cucumber.java.ru.Если;
@@ -11,15 +10,24 @@ import ru.lanit.at.utils.selenide.DriverManager;
 import ru.lanit.at.utils.web.pagecontext.PageManager;
 import ru.lanit.at.utils.web.pagecontext.WebPage;
 
+/**
+ * Класс, содержащий шаги для работы с веб-окнами и вкладками.
+ * Наследуется от AbstractWebSteps.
+ */
 public class WindowWebSteps extends AbstractWebSteps {
 
+    /**
+     * Конструктор класса WindowWebSteps.
+     *
+     * @param pageManager Менеджер страниц для управления текущей страницей.
+     */
     public WindowWebSteps(PageManager pageManager) {
         super(pageManager);
     }
 
-
     /**
-     * открывает браузер
+     * Открывает браузер.
+     * Вызывает методы для запуска драйвера и приложения.
      */
     @Если("открыть браузер")
     public void openDriver() {
@@ -27,11 +35,10 @@ public class WindowWebSteps extends AbstractWebSteps {
         DriverManager.startApp();
     }
 
-
     /**
-     * открывает страницу по ссылке
+     * Открывает страницу по указанной ссылке.
      *
-     * @param url url
+     * @param url URL страницы, которую нужно открыть.
      */
     @Если("открыть url {string}")
     public void open(String url) {
@@ -40,9 +47,9 @@ public class WindowWebSteps extends AbstractWebSteps {
     }
 
     /**
-     * открывает новую вкладку в браузере с url и переключается на нее
+     * Открывает новую вкладку в браузере с указанным URL и переключается на нее.
      *
-     * @param url url
+     * @param url URL страницы, которую нужно открыть в новой вкладке.
      */
     @И("открыть новую вкладку с url {string}")
     public void openNewTab(String url) {
@@ -50,8 +57,8 @@ public class WindowWebSteps extends AbstractWebSteps {
     }
 
     /**
-     * если вкладок 2, то переключится на следующую вкладку.
-     * <br/>по факту переключается на последнюю вкладку
+     * Переключается на следующую вкладку, если их две.
+     * Фактически переключается на последнюю вкладку.
      */
     @И("переключиться на следующую вкладку")
     public void switchNextTab() {
@@ -59,9 +66,9 @@ public class WindowWebSteps extends AbstractWebSteps {
     }
 
     /**
-     * переключается на вкладку по порядковому номеру
+     * Переключается на вкладку по указанному порядковому номеру.
      *
-     * @param number порядковый номер вкладки в браузере
+     * @param number Порядковый номер вкладки в браузере.
      */
     @И("пеерключиться на вкладку по порядковому номеру {int}")
     public void switchNextTabByNumber(int number) {
@@ -69,7 +76,7 @@ public class WindowWebSteps extends AbstractWebSteps {
     }
 
     /**
-     * закрывает текущую вкладку и переходит на предыдущую (последняя вкладка в наборе)
+     * Закрывает текущую вкладку и переходит на предыдущую (последнюю вкладку в наборе).
      */
     @И("закрыть текущую вкладку и перейти на предыдущую")
     public void closeTabAndSwitchTab() {
@@ -77,7 +84,8 @@ public class WindowWebSteps extends AbstractWebSteps {
     }
 
     /**
-     * закрывает страницу
+     * Закрывает текущую страницу.
+     * Вызывает метод для закрытия веб-драйвера.
      */
     @Если("закрыть страницу")
     public void closeDriver() {
@@ -85,19 +93,15 @@ public class WindowWebSteps extends AbstractWebSteps {
     }
 
     /**
-     * действие обозначает что мы находимся на определенной странице
-     * для работы с описанными элементами в пейдже
+     * Устанавливает текущую страницу для работы с описанными элементами.
      *
-     * @param pageName наименование страницы
+     * @param pageName Наименование страницы, на которой находится пользователь.
      */
     @Если("пользователь на странице {string}")
     @Когда("инициализация страницы {string}")
     @И("переход на страницу {string}")
-
     public void setPage(String pageName) {
         WebPage page = getPage(pageName);
         pageManager.setCurrentPage(page);
     }
-
-
 }
