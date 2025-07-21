@@ -1,15 +1,25 @@
 package ru.lanit.at.assertion;
 
-
 import org.aeonbits.owner.ConfigFactory;
 import ru.lanit.at.utils.web.properties.Configurations;
 
+/**
+ * Менеджер для управления утверждениями (asserts).
+ * Этот класс реализует паттерн Singleton с использованием ThreadLocal,
+ * что позволяет иметь отдельный экземпляр для каждого потока.
+ */
 public class AssertsManager {
     private static final ThreadLocal<AssertsManager> assertsManagerThreadLocal = new ThreadLocal<>();
     private static final Configurations conf = ConfigFactory.create(Configurations.class, System.getProperties(),
             System.getenv());
     private ExtendedAssert asserts;
 
+    /**
+     * Получает экземпляр {@link AssertsManager} для текущего потока.
+     * Если экземпляр еще не создан, он будет создан и сохранен в ThreadLocal.
+     *
+     * @return Экземпляр {@link AssertsManager} для текущего потока.
+     */
     public synchronized static AssertsManager getAssertsManager() {
         AssertsManager localInstance = assertsManagerThreadLocal.get();
         if (localInstance == null) {
@@ -24,14 +34,13 @@ public class AssertsManager {
             }
         }
         return localInstance;
-
     }
 
-
     /**
-     * Method to get {@link ExtendedAssert} previously marked as critical. So such assert will fail all test.
+     * Метод для получения {@link ExtendedAssert}, который ранее был помечен как критический.
+     * Такой assert приведет к сбою всех тестов, если не пройдет.
      *
-     * @return Critical {@link ExtendedAssert}.
+     * @return Критический {@link ExtendedAssert}.
      */
     public ExtendedAssert criticalAssert() {
         asserts.setCritical();
@@ -39,24 +48,28 @@ public class AssertsManager {
     }
 
     /**
-     * Method to get soft {@link ExtendedAssert} that collects assertions.
+     * Метод для получения мягкого {@link ExtendedAssert}, который собирает утверждения.
      *
-     * @return Soft {@link ExtendedAssert}.
+     * @return Мягкий {@link ExtendedAssert}.
      */
     public ExtendedAssert softAssert() {
         return asserts;
     }
 
     /**
-     * Recreates instance of {@link ExtendedAssert}.
+     * Восстанавливает экземпляр {@link ExtendedAssert}.
+     * Этот метод очищает все собранные утверждения.
      */
     public void flushAsserts() {
         asserts.flush();
     }
 
+    /**
+     * Устанавливает экземпляр {@link ExtendedAssert} для данного менеджера.
+     *
+     * @param asserts Экземпляр {@link ExtendedAssert}, который будет установлен.
+     */
     private void setAsserts(ExtendedAssert asserts) {
         this.asserts = asserts;
     }
-
-
 }
