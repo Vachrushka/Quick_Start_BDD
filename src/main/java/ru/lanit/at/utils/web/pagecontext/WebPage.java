@@ -19,20 +19,27 @@ import static java.lang.String.format;
 import static java.util.stream.Collectors.toList;
 import static java.util.stream.Collectors.toMap;
 
+/**
+ * Абстрактный класс, представляющий веб-страницу.
+ * Содержит методы для работы с элементами страницы, аннотированными с помощью @Name.
+ */
 public abstract class WebPage {
 
     protected final Configurations configurations = ConfigFactory.create(Configurations.class, System.getProperties(),
             System.getenv());
 
-
     /**
-     * Список всех элементов страницы
+     * Список всех элементов страницы, где ключ - имя элемента, а значение - объект элемента.
      */
     private Map<String, Object> namedElements;
 
     /**
-     * @param name Annotations.Name
-     *             Возвращает объект SelenideElement по его имени (аннотированного "Annotations.Name")
+     * Возвращает объект SelenideElement по его имени (аннотированного "Annotations.Name").
+     *
+     * @param name имя элемента, аннотированного @Name
+     * @return объект SelenideElement
+     * @throws ClassCastException если элемент не является SelenideElement
+     * @throws IllegalArgumentException если элемент отсутствует в классе
      */
     public SelenideElement getElement(String name) {
         Object instance = namedElements.get(name);
@@ -44,8 +51,12 @@ public abstract class WebPage {
     }
 
     /**
-     * @param name Annotations.Name
-     * @return Возвращает объект ElementsCollection по его имени (аннотированного "Annotations.Name")
+     * Возвращает объект ElementsCollection по его имени (аннотированного "Annotations.Name").
+     *
+     * @param name имя элемента, аннотированного @Name
+     * @return объект ElementsCollection
+     * @throws ClassCastException если элемент не является ElementsCollection
+     * @throws IllegalArgumentException если элемент отсутствует в классе
      */
     public ElementsCollection getElementsCollection(String name) {
         Object instance = namedElements.get(name);
@@ -57,7 +68,9 @@ public abstract class WebPage {
     }
 
     /**
-     * @return Возвращает значение аннотации @Name(...) текущей страницы
+     * Возвращает значение аннотации @Name(...) текущей страницы.
+     *
+     * @return значение аннотации @Name
      */
     public String name() {
         return this
@@ -66,38 +79,57 @@ public abstract class WebPage {
                 .value();
     }
 
+    /**
+     * Инициализирует текущую страницу, читая именованные элементы.
+     *
+     * @return текущий экземпляр WebPage
+     */
     public WebPage initialize() {
         namedElements = readNamedElements();
         return this;
     }
 
     /**
-     * Поиск и инициализации элементов страницы
+     * Поиск и инициализация элементов страницы, аннотированных @Name.
+     *
+     * @return карта именованных элементов, где ключ - имя элемента, а значение - объект элемента
      */
     private Map<String, Object> readNamedElements() {
-        checkNamedAnnotations();
+        checkNamedAnnotations(); // Проверка на уникальность аннотаций @Name
         return Arrays.stream(getClass().getDeclaredFields())
-                .filter(f -> f.getDeclaredAnnotation(Name.class) != null)
-                .peek(this::checkFieldType)
-                .collect(toMap(f -> f.getDeclaredAnnotation(Name.class).value(), this::extractFieldValueViaReflection));
+                .filter(f -> f.getDeclaredAnnotation(Name.class) != null) // Фильтрация полей с аннотацией @Name
+                .peek(this::checkFieldType) // Проверка типа поля
+                .collect(toMap(f -> f.getDeclaredAnnotation(Name.class).value(), this::extractFieldValueViaReflection)); // Сборка карты именованных элементов
     }
 
+    /**
+     * Проверяет, что тип поля соответствует ожидаемым типам (SelenideElement, WebPage или коллекция).
+     *
+     * @param f поле для проверки
+     * @throws IllegalStateException если тип поля не соответствует ожиданиям
+     */
     private void checkFieldType(Field f) {
         if (!SelenideElement.class.isAssignableFrom(f.getType())
                 && !WebPage.class.isAssignableFrom(f.getType())
         ) {
-            this.checkCollectionFieldType(f);
+            this.checkCollectionFieldType(f); // Проверка на коллекцию
         }
     }
 
+    /**
+     * Проверяет, что поле является коллекцией с допустимым типом.
+     *
+     * @param f поле для проверки
+     * @throws IllegalStateException если тип поля не соответствует ожиданиям
+     */
     private void checkCollectionFieldType(Field f) {
         if (ElementsCollection.class.isAssignableFrom(f.getType())) {
-            return;
+            return; // Поле является ElementsCollection, проверка пройдена
         } else if (List.class.isAssignableFrom(f.getType())) {
             ParameterizedType listType = (ParameterizedType) f.getGenericType();
             Class<?> listClass = (Class<?>) listType.getActualTypeArguments()[0];
             if (SelenideElement.class.isAssignableFrom(listClass) || WebPage.class.isAssignableFrom(listClass)) {
-                return;
+                return; // Поле является списком с допустимым типом, проверка пройдена
             }
         }
         throw new IllegalStateException(
@@ -106,21 +138,27 @@ public abstract class WebPage {
     }
 
     /**
-     * Поиск по аннотации "Annotations.Name"
+     * Проверяет наличие аннотаций "Annotations.Name" на полях и их уникальность.
+     *
+     * @throws IllegalStateException если найдены дубликаты аннотаций @Name
      */
     private void checkNamedAnnotations() {
         List<String> list = Arrays.stream(getClass().getDeclaredFields())
-                .filter(f -> f.getDeclaredAnnotation(Name.class) != null)
-                .map(f -> f.getDeclaredAnnotation(Name.class).value())
+                .filter(f -> f.getDeclaredAnnotation(Name.class) != null) // Фильтрация полей с аннотацией @Name
+                .map(f -> f.getDeclaredAnnotation(Name.class).value()) // Получение значений аннотаций @Name
                 .collect(toList());
         if (list.size() != new HashSet<>(list).size()) {
             throw new IllegalStateException("Найдено несколько аннотаций '@Name' с одинаковым значением в классе " + this.getClass().getName());
         }
     }
 
+    /**
+     * Извлекает значение поля с помощью рефлексии.
+     *
+     * @param field поле, значение которого нужно извлечь
+     * @return значение поля
+     */
     private Object extractFieldValueViaReflection(Field field) {
-        return ReflectionUtil.extractFieldValue(field, this);
+        return ReflectionUtil.extractFieldValue(field, this); // Использование утилиты для извлечения значения поля
     }
-
-
 }
