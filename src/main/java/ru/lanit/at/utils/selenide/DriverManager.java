@@ -18,31 +18,41 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-
+/**
+ * Класс DriverManager управляет настройкой и запуском веб-драйвера.
+ */
 public class DriverManager {
 
+    /**
+     * Запускает веб-драйвер, если он еще не был запущен.
+     */
     public static void startDriver() {
         if (!WebDriverRunner.hasWebDriverStarted()) {
             createDriver();
         }
     }
 
-
+    /**
+     * Создает и настраивает веб-драйвер на основе конфигураций.
+     * В зависимости от настроек, драйвер может быть локальным или удаленным.
+     */
     private static void createDriver() {
+        // Создание конфигураций для веб-драйвера и приложения
         Configurations cf = ConfigFactory.create(Configurations.class
                 , System.getProperties(),
                 System.getenv());
-
 
         WebConfigurations cfg = ConfigFactory.create(WebConfigurations.class
                 , System.getProperties(),
                 System.getenv());
 
+        // Добавление слушателя для Allure Selenide для отчетности
         SelenideLogger.addListener("AllureSelenide", new AllureSelenide()
                 .screenshots(true)
                 .savePageSource(true)
         );
 
+        // Проверка, используется ли удаленный веб-драйвер
         if (!cf.getRemoteURL().isEmpty()) {
             Configuration.remote = "http://" + cf.getRemoteURL() + "/wd/hub";
             Map<String, Boolean> options = new HashMap<>();
@@ -53,6 +63,7 @@ public class DriverManager {
             Configuration.browserCapabilities.setCapability("sessionTimeout", "30m");
             Configuration.fileDownload = FileDownloadMode.FOLDER;
         } else {
+            // Настройка локального веб-драйвера в зависимости от выбранного браузера
             switch (cfg.webDriverBrowserName()) {
                 case "chrome":
                     WebDriverManager.chromedriver().setup();
@@ -69,6 +80,7 @@ public class DriverManager {
             }
         }
 
+        // Настройка параметров веб-драйвера
         Configuration.browser = cfg.webDriverBrowserName();
         Configuration.browserSize = cfg.webDriverBrowserSize();
         Configuration.browserVersion = cfg.webDriverVersion();
@@ -83,12 +95,15 @@ public class DriverManager {
         Environment.initPages(cfg.pagesPackage());
     }
 
-
+    /**
+     * Запускает приложение, открывая его по URL, основанному на параметре окружения.
+     */
     public static void startApp() {
         Configurations conf = ConfigFactory.create(Configurations.class, System.getProperties(),
                 System.getenv());
         String standParam = conf.getStand();
         Stand stand = Stand.getByName(standParam);
+        // Открытие приложения по сгенерированному URL
         Selenide.open("https://" + stand.getUrlPath());
     }
 }
