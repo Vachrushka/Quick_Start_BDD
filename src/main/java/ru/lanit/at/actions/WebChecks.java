@@ -1,6 +1,5 @@
 package ru.lanit.at.actions;
 
-
 import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.Selectors;
 import com.codeborne.selenide.SelenideElement;
@@ -25,16 +24,22 @@ public class WebChecks {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(WebChecks.class);
 
-
+    /**
+     * Получает таймаут в секундах.
+     * Если передан таймаут, то используется он, иначе берется значение из конфигурации.
+     *
+     * @param timeout таймаут в секундах (может быть null)
+     * @return таймаут в секундах
+     */
     private static Integer getTimeoutSeconds(Integer timeout) {
         WebConfigurations cfg = ConfigFactory.create(WebConfigurations.class);
         return timeout == null ? cfg.webDriverTimeoutSeconds() : timeout;
     }
 
     /**
-     * Проверяет что текущий url равен переданному
+     * Проверяет, что текущий URL равен переданному.
      *
-     * @param url ожидаемый url
+     * @param url ожидаемый URL
      */
     public static void urlEquals(String url) {
         Assert.assertEquals(WebDriverRunner.getWebDriver().getCurrentUrl(), url,
@@ -43,7 +48,7 @@ public class WebChecks {
     }
 
     /**
-     * Проверяет что текущий url содержит текст
+     * Проверяет, что текущий URL содержит указанный текст.
      *
      * @param text ожидаемый текст
      */
@@ -54,11 +59,12 @@ public class WebChecks {
     }
 
     /**
-     * Проверяет, что атрибут элемента равен ожидаемому
+     * Проверяет, что атрибут элемента равен ожидаемому значению.
      *
-     * @param element     Элемент
-     * @param attrName    Атрибут
-     * @param expectValue Ожидаемое значение атрибута
+     * @param element     элемент
+     * @param attrName    имя атрибута
+     * @param expectValue ожидаемое значение атрибута
+     * @param timeoutSeconds таймаут ожидания в секундах
      */
     public static void checkAttribute(SelenideElement element, String attrName, String expectValue, Integer timeoutSeconds) {
         int timeout = getTimeoutSeconds(timeoutSeconds);
@@ -68,32 +74,42 @@ public class WebChecks {
     }
 
     /**
-     * Проверяет, что на странице доступен элемент
+     * Проверяет, что элемент доступен на странице.
+     *
+     * @param element элемент для проверки
+     * @param timeoutSeconds таймаут ожидания в секундах
      */
     public static void elementEnablesOnPage(SelenideElement element, Integer timeoutSeconds) {
         int timeout = getTimeoutSeconds(timeoutSeconds);
         element.shouldBe(Condition.enabled, Duration.ofSeconds(timeout));
     }
 
-
     /**
-     * Проверяет, что на странице имеется элемент
+     * Проверяет, что элемент видим на странице.
+     *
+     * @param element элемент для проверки
+     * @param timeoutSeconds таймаут ожидания в секундах
      */
     public static void elementVisibleOnPage(SelenideElement element, Integer timeoutSeconds) {
         int timeout = getTimeoutSeconds(timeoutSeconds);
         element.shouldBe(Condition.visible, Duration.ofSeconds(timeout));
     }
 
-
     /**
-     * Проверяет, что элемент имеет текст
+     * Проверяет, что элемент содержит указанный текст.
+     *
+     * @param element элемент для проверки
+     * @param text ожидаемый текст
      */
     public static void elementContainsText(SelenideElement element, String text) {
         element.execute(Commands.checkSoft(Condition.text(text), null));
     }
 
     /**
-     * Проверяет, что элемент содержит текст
+     * Проверяет, что элемент содержит один из указанных текстов.
+     *
+     * @param element элемент для проверки
+     * @param texts список ожидаемых текстов
      */
     public static void elementContainsText(SelenideElement element, List<String> texts) {
         for (String s : texts) {
@@ -101,9 +117,11 @@ public class WebChecks {
         }
     }
 
-
     /**
-     * Проверяет, что на странице имеется текст
+     * Проверяет, что указанный текст видим на странице.
+     *
+     * @param text текст для проверки
+     * @param timeoutSeconds таймаут ожидания в секундах
      */
     public static void textVisibleOnPage(String text, Integer timeoutSeconds) {
         int timeout = getTimeoutSeconds(timeoutSeconds);
@@ -112,7 +130,10 @@ public class WebChecks {
     }
 
     /**
-     * Проверяет, что на странице отсутствует текст
+     * Проверяет, что указанный текст отсутствует на странице.
+     *
+     * @param text текст для проверки
+     * @param timeoutSeconds таймаут ожидания в секундах
      */
     public static void textAbsentOnPage(String text, Integer timeoutSeconds) {
         int timeout = getTimeoutSeconds(timeoutSeconds);
@@ -121,7 +142,10 @@ public class WebChecks {
     }
 
     /**
-     * Проверяет, что на странице отсутствует элемент
+     * Проверяет, что элемент отсутствует на странице.
+     *
+     * @param element элемент для проверки
+     * @param timeoutSeconds таймаут ожидания в секундах
      */
     public static void elementAbsentOnPage(SelenideElement element, Integer timeoutSeconds) {
         int timeout = getTimeoutSeconds(timeoutSeconds);
@@ -130,11 +154,11 @@ public class WebChecks {
     }
 
     /**
-     * Проверяет, что текст элемента соответствует ожидаемому тексту
+     * Проверяет, что текст элемента соответствует ожидаемому тексту.
      *
      * @param element        элемент
      * @param expectedText   ожидаемый текст
-     * @param timeoutSeconds количество секунд, в течении этого времени ожидается текст
+     * @param timeoutSeconds количество секунд, в течение этого времени ожидается текст
      */
     public static void elementTextEqualsExpectedText(SelenideElement element, String expectedText, Integer timeoutSeconds) {
         int timeout = getTimeoutSeconds(timeoutSeconds);
@@ -142,11 +166,11 @@ public class WebChecks {
     }
 
     /**
-     * проверяет что текст элемента не соответствует ожидаемому тексту
+     * Проверяет, что текст элемента не соответствует ожидаемому тексту.
      *
      * @param element        элемент
-     * @param expectedText   текст
-     * @param timeoutSeconds количество секунд
+     * @param expectedText   текст для проверки
+     * @param timeoutSeconds количество секунд, в течение этого времени ожидается текст
      */
     public static void elementTextNotEqualsExpectedText(SelenideElement element, String expectedText, Integer timeoutSeconds) {
         int timeout = getTimeoutSeconds(timeoutSeconds);
@@ -154,11 +178,11 @@ public class WebChecks {
     }
 
     /**
-     * Проверяет, что текст элемента содержит ожидаемый текст
+     * Проверяет, что текст элемента содержит ожидаемый текст.
      *
      * @param element        элемент
      * @param expectedText   ожидаемый текст или регулярное выражение
-     * @param timeoutSeconds количество секунд, в течении этого времени ожидается текст
+     * @param timeoutSeconds количество секунд, в течение этого времени ожидается текст
      */
     public static void elementTextContainsExpectedText(SelenideElement element, String expectedText, Integer timeoutSeconds) {
         int timeout = getTimeoutSeconds(timeoutSeconds);
@@ -166,43 +190,43 @@ public class WebChecks {
     }
 
     /**
-     * Проверяет, появился ли элемент за переданное время
+     * Проверяет, появился ли элемент за переданное время.
      *
-     * @param element        - веб-элемент
-     * @param timeoutSeconds -   таймаут ожидания (может быть null, в таком случае будет использоваться параметр из конфига webdriver.timeoutSeconds )
-     * @return -   появился ли элемент
+     * @param element        веб-элемент
+     * @param timeoutSeconds таймаут ожидания (может быть null, в таком случае будет использоваться параметр из конфига webdriver.timeoutSeconds)
+     * @return true, если элемент появился, иначе false
      */
     public static boolean isElementWillAppear(SelenideElement element, Integer timeoutSeconds) {
         try {
             elementVisibleOnPage(element, timeoutSeconds);
             return true;
         } catch (ElementNotFound elementNotFound) {
-            return false;
+            return false; // Элемент не найден, возвращаем false
         }
     }
 
     /**
-     * Проверяет, исчез ли элемент за переданное время
+     * Проверяет, исчез ли элемент за переданное время.
      *
      * @param element        веб-элемент
-     * @param timeoutSeconds -   таймаут ожидания (может быть null, в таком случае будет использоваться параметр из конфига webdriver.timeoutSeconds )
-     * @return -   исчез ли элемент
+     * @param timeoutSeconds таймаут ожидания (может быть null, в таком случае будет использоваться параметр из конфига webdriver.timeoutSeconds)
+     * @return true, если элемент исчез, иначе false
      */
     public static boolean isElementWillDisappear(SelenideElement element, Integer timeoutSeconds) {
         try {
             elementAbsentOnPage(element, timeoutSeconds);
             return true;
         } catch (ElementShould elementShould) {
-            return false;
+            return false; // Элемент все еще видим, возвращаем false
         }
     }
 
     /**
-     * Проверяет, исчез ли элемент за переданное время
+     * Проверяет, исчез ли элемент по заданному xpath за переданное время.
      *
-     * @param xpath          - xpath веб-элемента
-     * @param timeoutSeconds -   таймаут ожидания (может быть null, в таком случае будет использоваться параметр из конфига webdriver.timeoutSeconds )
-     * @return -   исчез ли элемент
+     * @param xpath          xpath веб-элемента
+     * @param timeoutSeconds таймаут ожидания (может быть null, в таком случае будет использоваться параметр из конфига webdriver.timeoutSeconds)
+     * @return true, если элемент исчез, иначе false
      */
     public static boolean isElementWillDisappear(String xpath, Integer timeoutSeconds) {
         try {
@@ -210,7 +234,7 @@ public class WebChecks {
             elementAbsentOnPage(element, timeoutSeconds);
             return true;
         } catch (ElementShould elementShould) {
-            return false;
+            return false; // Элемент все еще видим, возвращаем false
         }
     }
 }
