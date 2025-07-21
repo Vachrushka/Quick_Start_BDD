@@ -12,13 +12,14 @@ import ru.lanit.at.utils.Sleep;
 import java.util.ArrayList;
 import java.util.List;
 
-
 public class WebActions {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(WebActions.class);
 
     /**
-     * Открывает ссылку по переданному url и переводит контекст драйвера на новое окно
+     * Открывает ссылку по переданному url и переводит контекст драйвера на новое окно.
+     *
+     * @param url - URL, который необходимо открыть в новой вкладке.
      */
     public static void openUrlOnNewTab(String url) {
         String command = String.format("window.open('%s')", url);
@@ -29,7 +30,10 @@ public class WebActions {
     }
 
     /**
-     * Переключается на следующую вкладку или вкладку по порядковому номеру (1, 2, ...)
+     * Переключается на следующую вкладку или вкладку по порядковому номеру (1, 2, ...).
+     *
+     * @param tabNumber - номер вкладки, на которую нужно переключиться.
+     *                   Если null, переключается на последнюю вкладку.
      */
     public static void switchToNextTab(Integer tabNumber) {
         List<String> handles = new ArrayList<>(WebDriverRunner.getWebDriver().getWindowHandles());
@@ -42,40 +46,44 @@ public class WebActions {
     }
 
     /**
-     * Закрывает текущую вкладку и переключается на предыдущую
+     * Закрывает текущую вкладку и переключается на предыдущую.
+     * Если это последняя вкладка, то ничего не происходит.
      */
     public static void closeCurrentTabAndSwitchToPrevious() {
         Selenide.closeWindow();
         List<String> handles = new ArrayList<>(WebDriverRunner.getWebDriver().getWindowHandles());
+        // Переключаемся на последнюю оставшуюся вкладку после закрытия текущей
         Selenide.switchTo().window(handles.get(handles.size() - 1));
     }
 
     /**
-     * Посимвольное заполнение поля
+     * Посимвольное заполнение поля.
      *
-     * @param element - элемент
-     * @param text    - значение
+     * @param element - элемент, который нужно заполнить.
+     * @param text    - текст, который необходимо ввести в элемент.
      */
     public static void fillInputByCharacter(SelenideElement element, String text) {
         for (char character : text.toCharArray()) {
             element.sendKeys(String.valueOf(character));
-            Sleep.pauseSec(1);
+            Sleep.pauseSec(1); // Пауза в 1 секунду между вводом символов
         }
     }
 
     /**
-     * Установка чекбокса на элементе
+     * Установка чекбокса на элементе.
      *
-     * @param element - элемент
-     * @param flag    - значение
+     * @param element - элемент, который представляет чекбокс.
+     * @param flag    - значение, указывающее, нужно ли устанавливать (true) или снимать (false) чекбокс.
      */
     public static void setCheckBox(SelenideElement element, boolean flag) {
-        element.click();
+        element.click(); // Кликаем по элементу, чтобы изменить его состояние
         if (flag) {
+            // Если нужно установить чекбокс, проверяем, не установлен ли он уже
             if (!element.isSelected()) {
                 element.click();
             }
         } else {
+            // Если нужно снять установку чекбокса, проверяем, установлен ли он
             if (element.isSelected()) {
                 element.click();
             }
