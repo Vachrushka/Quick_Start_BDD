@@ -1,6 +1,5 @@
 package ru.lanit.at.actions;
 
-
 import com.codeborne.selenide.Condition;
 import com.codeborne.selenide.Selectors;
 import com.codeborne.selenide.SelenideElement;
@@ -25,7 +24,12 @@ public class WebChecks {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(WebChecks.class);
 
-
+    /**
+     * Получает таймаут в секундах. Если передан null, используется значение из конфигурации.
+     *
+     * @param timeout таймаут в секундах
+     * @return таймаут в секундах
+     */
     private static Integer getTimeoutSeconds(Integer timeout) {
         WebConfigurations cfg = ConfigFactory.create(WebConfigurations.class);
         return timeout == null ? cfg.webDriverTimeoutSeconds() : timeout;
@@ -59,74 +63,93 @@ public class WebChecks {
      * @param element     Элемент
      * @param attrName    Атрибут
      * @param expectValue Ожидаемое значение атрибута
+     * @param timeoutSeconds Таймаут ожидания в секундах
      */
     public static void checkAttribute(SelenideElement element, String attrName, String expectValue, Integer timeoutSeconds) {
         int timeout = getTimeoutSeconds(timeoutSeconds);
         element
-                .shouldBe(Condition.exist, Duration.ofSeconds(timeout))
-                .shouldBe(Condition.attribute(attrName, expectValue), Duration.ofSeconds(timeout));
+                .shouldBe(Condition.exist, Duration.ofSeconds(timeout)) // Ожидаем, что элемент существует
+                .shouldBe(Condition.attribute(attrName, expectValue), Duration.ofSeconds(timeout)); // Проверяем значение атрибута
     }
 
     /**
      * Проверяет, что на странице доступен элемент
+     *
+     * @param element Элемент для проверки
+     * @param timeoutSeconds Таймаут ожидания в секундах
      */
     public static void elementEnablesOnPage(SelenideElement element, Integer timeoutSeconds) {
         int timeout = getTimeoutSeconds(timeoutSeconds);
-        element.shouldBe(Condition.enabled, Duration.ofSeconds(timeout));
+        element.shouldBe(Condition.enabled, Duration.ofSeconds(timeout)); // Проверяем, что элемент доступен для взаимодействия
     }
-
 
     /**
      * Проверяет, что на странице имеется элемент
+     *
+     * @param element Элемент для проверки
+     * @param timeoutSeconds Таймаут ожидания в секундах
      */
     public static void elementVisibleOnPage(SelenideElement element, Integer timeoutSeconds) {
         int timeout = getTimeoutSeconds(timeoutSeconds);
-        element.shouldBe(Condition.visible, Duration.ofSeconds(timeout));
+        element.shouldBe(Condition.visible, Duration.ofSeconds(timeout)); // Проверяем, что элемент видим на странице
     }
-
 
     /**
      * Проверяет, что элемент имеет текст
+     *
+     * @param element Элемент для проверки
+     * @param text Ожидаемый текст
      */
     public static void elementContainsText(SelenideElement element, String text) {
-        element.execute(Commands.checkSoft(Condition.text(text), null));
+        element.execute(Commands.checkSoft(Condition.text(text), null)); // Проверяем, что элемент содержит указанный текст
     }
 
     /**
      * Проверяет, что элемент содержит текст
+     *
+     * @param element Элемент для проверки
+     * @param texts Список ожидаемых текстов
      */
     public static void elementContainsText(SelenideElement element, List<String> texts) {
         for (String s : texts) {
-            element.execute(Commands.checkSoft(Condition.text(s), Duration.ofSeconds(10)));
+            element.execute(Commands.checkSoft(Condition.text(s), Duration.ofSeconds(10))); // Проверяем каждый текст из списка
         }
     }
 
-
     /**
      * Проверяет, что на странице имеется текст
+     *
+     * @param text Ожидаемый текст
+     * @param timeoutSeconds Таймаут ожидания в секундах
      */
     public static void textVisibleOnPage(String text, Integer timeoutSeconds) {
         int timeout = getTimeoutSeconds(timeoutSeconds);
         $(Selectors.byText(text))
-                .shouldBe(Condition.visible, Duration.ofSeconds(timeout));
+                .shouldBe(Condition.visible, Duration.ofSeconds(timeout)); // Проверяем, что текст видим на странице
     }
 
     /**
      * Проверяет, что на странице отсутствует текст
+     *
+     * @param text Ожидаемый текст
+     * @param timeoutSeconds Таймаут ожидания в секундах
      */
     public static void textAbsentOnPage(String text, Integer timeoutSeconds) {
         int timeout = getTimeoutSeconds(timeoutSeconds);
         $(Selectors.byText(text))
-                .shouldBe(Condition.not(Condition.visible), Duration.ofSeconds(timeout));
+                .shouldBe(Condition.not(Condition.visible), Duration.ofSeconds(timeout)); // Проверяем, что текст отсутствует на странице
     }
 
     /**
      * Проверяет, что на странице отсутствует элемент
+     *
+     * @param element Элемент для проверки
+     * @param timeoutSeconds Таймаут ожидания в секундах
      */
     public static void elementAbsentOnPage(SelenideElement element, Integer timeoutSeconds) {
         int timeout = getTimeoutSeconds(timeoutSeconds);
         element
-                .shouldBe(Condition.not(Condition.visible), Duration.ofSeconds(timeout));
+                .shouldBe(Condition.not(Condition.visible), Duration.ofSeconds(timeout)); // Проверяем, что элемент отсутствует на странице
     }
 
     /**
@@ -138,11 +161,11 @@ public class WebChecks {
      */
     public static void elementTextEqualsExpectedText(SelenideElement element, String expectedText, Integer timeoutSeconds) {
         int timeout = getTimeoutSeconds(timeoutSeconds);
-        element.shouldBe(Condition.exactTextCaseSensitive(expectedText), Duration.ofSeconds(timeout));
+        element.shouldBe(Condition.exactTextCaseSensitive(expectedText), Duration.ofSeconds(timeout)); // Проверяем, что текст элемента совпадает с ожидаемым
     }
 
     /**
-     * проверяет что текст элемента не соответствует ожидаемому тексту
+     * Проверяет что текст элемента не соответствует ожидаемому тексту
      *
      * @param element        элемент
      * @param expectedText   текст
@@ -150,7 +173,7 @@ public class WebChecks {
      */
     public static void elementTextNotEqualsExpectedText(SelenideElement element, String expectedText, Integer timeoutSeconds) {
         int timeout = getTimeoutSeconds(timeoutSeconds);
-        element.shouldNotBe(Condition.exactTextCaseSensitive(expectedText), Duration.ofSeconds(timeout));
+        element.shouldNotBe(Condition.exactTextCaseSensitive(expectedText), Duration.ofSeconds(timeout)); // Проверяем, что текст элемента не совпадает с ожидаемым
     }
 
     /**
@@ -162,22 +185,22 @@ public class WebChecks {
      */
     public static void elementTextContainsExpectedText(SelenideElement element, String expectedText, Integer timeoutSeconds) {
         int timeout = getTimeoutSeconds(timeoutSeconds);
-        element.shouldBe(Condition.matchText(expectedText), Duration.ofSeconds(timeout));
+        element.shouldBe(Condition.matchText(expectedText), Duration.ofSeconds(timeout)); // Проверяем, что текст элемента содержит ожидаемый текст
     }
 
     /**
      * Проверяет, появился ли элемент за переданное время
      *
      * @param element        - веб-элемент
-     * @param timeoutSeconds -   таймаут ожидания (может быть null, в таком случае будет использоваться параметр из конфига webdriver.timeoutSeconds )
-     * @return -   появился ли элемент
+     * @param timeoutSeconds - таймаут ожидания (может быть null, в таком случае будет использоваться параметр из конфига webdriver.timeoutSeconds)
+     * @return - появился ли элемент
      */
     public static boolean isElementWillAppear(SelenideElement element, Integer timeoutSeconds) {
         try {
-            elementVisibleOnPage(element, timeoutSeconds);
-            return true;
+            elementVisibleOnPage(element, timeoutSeconds); // Проверяем, виден ли элемент
+            return true; // Если элемент виден, возвращаем true
         } catch (ElementNotFound elementNotFound) {
-            return false;
+            return false; // Если элемент не найден, возвращаем false
         }
     }
 
@@ -185,15 +208,15 @@ public class WebChecks {
      * Проверяет, исчез ли элемент за переданное время
      *
      * @param element        веб-элемент
-     * @param timeoutSeconds -   таймаут ожидания (может быть null, в таком случае будет использоваться параметр из конфига webdriver.timeoutSeconds )
-     * @return -   исчез ли элемент
+     * @param timeoutSeconds - таймаут ожидания (может быть null, в таком случае будет использоваться параметр из конфига webdriver.timeoutSeconds)
+     * @return - исчез ли элемент
      */
     public static boolean isElementWillDisappear(SelenideElement element, Integer timeoutSeconds) {
         try {
-            elementAbsentOnPage(element, timeoutSeconds);
-            return true;
+            elementAbsentOnPage(element, timeoutSeconds); // Проверяем, отсутствует ли элемент
+            return true; // Если элемент отсутствует, возвращаем true
         } catch (ElementShould elementShould) {
-            return false;
+            return false; // Если элемент все еще присутствует, возвращаем false
         }
     }
 
@@ -201,16 +224,16 @@ public class WebChecks {
      * Проверяет, исчез ли элемент за переданное время
      *
      * @param xpath          - xpath веб-элемента
-     * @param timeoutSeconds -   таймаут ожидания (может быть null, в таком случае будет использоваться параметр из конфига webdriver.timeoutSeconds )
-     * @return -   исчез ли элемент
+     * @param timeoutSeconds - таймаут ожидания (может быть null, в таком случае будет использоваться параметр из конфига webdriver.timeoutSeconds)
+     * @return - исчез ли элемент
      */
     public static boolean isElementWillDisappear(String xpath, Integer timeoutSeconds) {
         try {
-            SelenideElement element = $(Selectors.byXpath(xpath));
-            elementAbsentOnPage(element, timeoutSeconds);
-            return true;
+            SelenideElement element = $(Selectors.byXpath(xpath)); // Находим элемент по xpath
+            elementAbsentOnPage(element, timeoutSeconds); // Проверяем, отсутствует ли элемент
+            return true; // Если элемент отсутствует, возвращаем true
         } catch (ElementShould elementShould) {
-            return false;
+            return false; // Если элемент все еще присутствует, возвращаем false
         }
     }
 }
