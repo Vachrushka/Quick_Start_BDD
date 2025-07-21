@@ -18,31 +18,41 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-
+/**
+ * Класс DriverManager управляет настройкой и запуском веб-драйвера.
+ */
 public class DriverManager {
 
+    /**
+     * Запускает веб-драйвер, если он еще не был запущен.
+     */
     public static void startDriver() {
         if (!WebDriverRunner.hasWebDriverStarted()) {
             createDriver();
         }
     }
 
-
+    /**
+     * Создает и настраивает веб-драйвер в зависимости от конфигурации.
+     * Если указана удаленная URL, настраивается удаленный драйвер.
+     * В противном случае настраивается локальный драйвер в зависимости от выбранного браузера.
+     */
     private static void createDriver() {
         Configurations cf = ConfigFactory.create(Configurations.class
                 , System.getProperties(),
                 System.getenv());
 
-
         WebConfigurations cfg = ConfigFactory.create(WebConfigurations.class
                 , System.getProperties(),
                 System.getenv());
 
+        // Добавление слушателя для Allure Selenide для сохранения скриншотов и исходного кода страницы
         SelenideLogger.addListener("AllureSelenide", new AllureSelenide()
                 .screenshots(true)
                 .savePageSource(true)
         );
 
+        // Проверка на наличие удаленного URL для настройки удаленного драйвера
         if (!cf.getRemoteURL().isEmpty()) {
             Configuration.remote = "http://" + cf.getRemoteURL() + "/wd/hub";
             Map<String, Boolean> options = new HashMap<>();
@@ -53,6 +63,7 @@ public class DriverManager {
             Configuration.browserCapabilities.setCapability("sessionTimeout", "30m");
             Configuration.fileDownload = FileDownloadMode.FOLDER;
         } else {
+            // Настройка локального драйвера в зависимости от выбранного браузера
             switch (cfg.webDriverBrowserName()) {
                 case "chrome":
                     WebDriverManager.chromedriver().setup();
@@ -69,6 +80,7 @@ public class DriverManager {
             }
         }
 
+        // Установка конфигурации для браузера
         Configuration.browser = cfg.webDriverBrowserName();
         Configuration.browserSize = cfg.webDriverBrowserSize();
         Configuration.browserVersion = cfg.webDriverVersion();
@@ -83,7 +95,9 @@ public class DriverManager {
         Environment.initPages(cfg.pagesPackage());
     }
 
-
+    /**
+     * Запускает приложение, открывая URL, соответствующий текущему стенду.
+     */
     public static void startApp() {
         Configurations conf = ConfigFactory.create(Configurations.class, System.getProperties(),
                 System.getenv());
