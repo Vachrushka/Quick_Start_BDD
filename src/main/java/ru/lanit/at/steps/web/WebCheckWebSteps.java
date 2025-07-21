@@ -10,15 +10,20 @@ import java.util.List;
 
 public class WebCheckWebSteps extends AbstractWebSteps {
 
+    /**
+     * Конструктор класса WebCheckWebSteps.
+     * 
+     * @param pageManager Менеджер страниц, используемый для управления контекстом страниц.
+     */
     public WebCheckWebSteps(PageManager pageManager) {
         super(pageManager);
     }
 
-
     /**
-     * проверка присутствия текста на странице
+     * Проверяет, что указанный элемент содержит заданный текст.
      *
-     * @param text текст
+     * @param elementName Наименование элемента, который необходимо проверить.
+     * @param text Список текстов, которые должны содержаться в элементе.
      */
     @Когда("проверить что элемент {string} содержит текст:")
     public void textAppearOnThePage(String elementName, List<String> text) {
@@ -29,11 +34,10 @@ public class WebCheckWebSteps extends AbstractWebSteps {
         LOGGER.info("элемент '{}' содержит текст '{}'", elementName, text);
     }
 
-
     /**
-     * проверка присутствия текста на странице
+     * Проверяет, что на странице присутствует указанный текст.
      *
-     * @param text текст
+     * @param text Текст, который необходимо проверить на странице.
      */
     @Когда("на странице присутствует текст {string}")
     public void textAppearOnThePage(String text) {
@@ -42,9 +46,9 @@ public class WebCheckWebSteps extends AbstractWebSteps {
     }
 
     /**
-     * проверка отсутствия текста на странице
+     * Проверяет, что на странице отсутствует указанный текст.
      *
-     * @param text текст
+     * @param text Текст, который необходимо проверить на отсутствие на странице.
      */
     @Когда("на странице отсутствует текст {string}")
     public void textVisibleOnPage(String text) {
@@ -53,10 +57,10 @@ public class WebCheckWebSteps extends AbstractWebSteps {
     }
 
     /**
-     * ожидание появления текста на странице в течении некоторого времени
+     * Ожидает появления указанного текста на странице в течение заданного времени.
      *
-     * @param text           текст
-     * @param timeoutSeconds количество секунд
+     * @param text           Текст, который необходимо ожидать на странице.
+     * @param timeoutSeconds Количество секунд, в течение которых будет происходить ожидание.
      */
     @Когда("подождать появления текста {string} в течение {int} секунд")
     public void waitUntilTextAppearOnPage(String text, int timeoutSeconds) {
@@ -65,10 +69,10 @@ public class WebCheckWebSteps extends AbstractWebSteps {
     }
 
     /**
-     * ожидание исчезновения текста на странице в течении некоторого времени
+     * Ожидает исчезновения указанного текста на странице в течение заданного времени.
      *
-     * @param text           текст
-     * @param timeoutSeconds количество секунд
+     * @param text           Текст, который необходимо ожидать на отсутствие на странице.
+     * @param timeoutSeconds Количество секунд, в течение которых будет происходить ожидание.
      */
     @Когда("подождать исчезновения текста {string} в течение {int} секунд")
     public void waitUntilTextAbsentOnPage(String text, int timeoutSeconds) {
@@ -77,10 +81,10 @@ public class WebCheckWebSteps extends AbstractWebSteps {
     }
 
     /**
-     * ожидание элемента на странице в течении некоторого времени
+     * Ожидает появления указанного элемента на странице в течение заданного времени.
      *
-     * @param elementName    наименование элемента
-     * @param timeoutSeconds количество секунд
+     * @param elementName    Наименование элемента, который необходимо ожидать на странице.
+     * @param timeoutSeconds Количество секунд, в течение которых будет происходить ожидание.
      */
     @Когда("подождать появления элемента {string} в течение {int} секунд")
     public void waitUntilElementIsVisibleOnPage(String elementName, int timeoutSeconds) {
@@ -92,9 +96,9 @@ public class WebCheckWebSteps extends AbstractWebSteps {
     }
 
     /**
-     * проверка что на странице отображен элемент
+     * Проверяет, что на странице отображается указанный элемент.
      *
-     * @param elementName наименование элемента
+     * @param elementName Наименование элемента, который необходимо проверить.
      */
     @Когда("на странице имеется элемент {string}")
     public void elementAppearOnThePage(String elementName) {
@@ -106,9 +110,9 @@ public class WebCheckWebSteps extends AbstractWebSteps {
     }
 
     /**
-     * проверка что на странице отсуствует элемент
+     * Проверяет, что на странице отсутствует указанный элемент.
      *
-     * @param elementName наименование элемента
+     * @param elementName Наименование элемента, который необходимо проверить на отсутствие.
      */
     @Когда("на странице отсутствует элемент {string}")
     public void elementAbsentOnPage(String elementName) {
@@ -120,10 +124,10 @@ public class WebCheckWebSteps extends AbstractWebSteps {
     }
 
     /**
-     * проверка текущего url
-     * <br/>можно начать написание url с переменной %{apiUrl}% или %{webUrl}%
+     * Проверяет, что текущий URL соответствует указанному значению.
+     * <br/>Можно начать написание URL с переменной %{apiUrl}% или %{webUrl}%
      *
-     * @param url часть или полный url (также может содержать переменные)
+     * @param url Часть или полный URL (также может содержать переменные).
      */
     @Тогда("проверить что текущий url соответствует {string}")
     public void currentUrlEqualsExpected(String url) {
@@ -131,10 +135,10 @@ public class WebCheckWebSteps extends AbstractWebSteps {
     }
 
     /**
-     * проверка текущего url
-     * <br/>можно начать написание url с переменной %{apiUrl}% или %{webUrl}%
+     * Проверяет, что текущий URL содержит указанный текст.
+     * <br/>Можно начать написание URL с переменной %{apiUrl}% или %{webUrl}%
      *
-     * @param url часть url (также может содержать переменные)
+     * @param url Часть URL (также может содержать переменные).
      */
     @Тогда("проверить что текущий url содержит текст {string}")
     public void currentUrlContainsExpected(String url) {
