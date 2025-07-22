@@ -1,4 +1,10 @@
-package ru.lanit.at.utils;
+Добавь документирующие комментарии ко всем функциям и 
+        классам в этом коде в соответствии с PEP 257 docstrings. В загроможденных и 
+        сложных участках кода добавь пояснительные комментарии. Не изменяй сам 
+        код, только добавь комментарии туда, где их нет.
+
+
+        package ru.lanit.at.utils;
 
 
 import com.codeborne.selenide.Selenide;
@@ -13,7 +19,7 @@ import java.net.URL;
 
 import static io.restassured.RestAssured.given;
 
-public class VideoSaveHelper {
+public class VideoSaveHelper  {
     private final static Logger LOGGER = LoggerFactory.getLogger(VideoSaveHelper.class);
 
     private final String sessionId;
@@ -24,9 +30,9 @@ public class VideoSaveHelper {
         this.hubUrl = hubUrl;
     }
 
-    /**
-     * Метод для прикрепления видео к Аллюр отчету
-     */
+     /**
+      * Метод для прикрепления видео к Аллюр отчету
+      */
     public void attachVideoFileRest() {
         waitVideoFileDone();
         Response response = RestAssured.given().when()
@@ -35,9 +41,9 @@ public class VideoSaveHelper {
                 .then().extract().asInputStream());
     }
 
-    /**
-     * Метод для удаления видео из селенойда.
-     */
+     /**
+      * Метод для удаления видео из селенойда.
+      */
     public void deleteSelenoidVideoRest() {
         try {
             given().delete(buildVideoURL(sessionId)).then().statusCode(200);
@@ -47,9 +53,9 @@ public class VideoSaveHelper {
     }
 
 
-    /**
-     * Метод для построения урл с видео файлом
-     */
+     /**
+      * Метод для построения урл с видео файлом
+      */
     private URL buildVideoURL(String sessionId) {
         try {
             URI uri = new URI("http", hubUrl, "/video/" + sessionId + ".mp4", null, null);
@@ -61,9 +67,9 @@ public class VideoSaveHelper {
         }
     }
 
-    /**
-     * Ожидание формирования видео в селенойде
-     */
+     /**
+      * Ожидание формирования видео в селенойде
+      */
     private void waitVideoFileDone() {
         for (int i = 0; i < 60; i++) {
             if (RestAssured.given().when()
