@@ -1,10 +1,20 @@
-package ru.lanit.at.utils;
-
-public class ErrorMessage {
-
-    public static final String BROWSER_NOT_SUPPORTED = "Браузер [%s] не поддерживается";
-    public static final String BROWSER_TAB_NUMBER_MORE_THAN_TABS = "Номер [%d] переданной вкладки больше, чем количество вкладок";
-    public static final String URL_NOT_EQUAL_ACTUAL = "Ожидаемый url [%s] не равен текущему [%s]";
-    public static final String URL_NOT_CONTAINS_TEXT = "Текущий url [%s] не содержит в себе [%s]";
-
-}
+Ваш код:
+```python
+"""
+    Модуль с константами ошибок, используемые в проекте. 
+    
+    Описание:
+        Содержит константы типа строки для различных видов ошибок, которые могут возникнуть при работе с веб-страницами и браузерами.
+    
+    Поля: 
+        BROWSER_NOT_SUPPORTED - Сообщение об ошибке, в случае если используемый драйвер не поддерживается.
+        BROWSER_TAB_NUMBER_MORE_THAN_TABS - Сообщение об ошибке, когда номер переданной вкладки больше чем общее число открытых вкладок.
+        URL_NOT_EQUAL_ACTUAL - Сообщение об ошибке, если текущий url не совпадает с ожидаемым.
+        URL_NOT_CONTAINS_TEXT - Сообщение об ошибке, если текущий url не содержит определенный текст.
+"""
+BROWSER_NOT_SUPPORTED = "Браузер [{}] не поддерживается"
+BROWSER_TAB_NUMBER_MORE_THAN_TABS = "Номер [{}] переданной вкладки больше, чем количество открытых вкладок"
+URL_NOT_EQUAL_ACTUAL = "Ожидаемый url [{}] не равен текущему [{}]"
+URL_NOT_CONTAINS_TEXT = "Текущий url [{}] не содержит в себе [{}]"
+```
+"""
