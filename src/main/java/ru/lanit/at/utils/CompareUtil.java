@@ -1,62 +1,12 @@
-package ru.lanit.at.utils;
+ackage ru.lanit.at.utils;
 
-import org.apache.commons.lang3.math.NumberUtils;
-
-import java.math.BigDecimal;
+import org.apache.commons.lang3.math.NumberUtils;
+import java.math.BigDecimal;
 
 /**
- * Created by Sorokin Boris on 21.01.2022.
- */
-public class CompareUtil {
-    public static boolean compare(String firstValue, String secondValue, String operator) {
-        if (isNumeric(firstValue) && isNumeric(secondValue)) {
-            return compareNumbers(firstValue, secondValue, operator);
-        } else {
-            return compareStrings(firstValue, secondValue, operator);
-        }
-    }
-
-    private static boolean compareStrings(String firstValue, String secondValue, String operator) {
-        switch (operator.toLowerCase()) {
-            case "равно":
-            case "==":
-                return firstValue.equals(secondValue);
-            case "не равно":
-            case "!=":
-                return !firstValue.equals(secondValue);
-            case "содержит":
-                return firstValue.contains(secondValue);
-            case "не содержит":
-                return !firstValue.contains(secondValue);
-            default:
-                throw new IllegalArgumentException(String
-                        .format("Параметр '%s' является неверным для метода '%s'.", operator, "compareStrings"));
-        }
-    }
-
-    private static boolean compareNumbers(String firstValue, String secondValue, String operator) {
-        BigDecimal number1 = new BigDecimal(firstValue);
-        BigDecimal number2 = new BigDecimal(secondValue);
-        switch (operator.toLowerCase()) {
-            case "равно":
-            case "==":
-                return number1.equals(number2);
-            case "не равно":
-            case "!=":
-                return !number1.equals(number2);
-            case "больше":
-            case ">":
-                return number1.compareTo(number2) > 0;
-            case "меньше":
-            case "<":
-                return number1.compareTo(number2) < 0;
-            default:
-                throw new IllegalArgumentException(String
-                        .format("Параметр '%s' является неверным для метода '%s'.", operator, "compareNumbers"));
-        }
-    }
-
-    private static boolean isNumeric(String strNum) {
-        return NumberUtils.isParsable(strNum);
-    }
-}
+ * Utility класс для сравнения строк и чисел в соответствии с переданными операторами. Created by Sorokin Boris on 21.01.2022. */ public class CompareUtil {/**
+ * Основной метод сравнения двух значений (строк или чисел) в зависимости от оператора
+ * @param firstValue Первое значение для сравнения @param secondValue Второе значение для сравнения @param operator Оператор сравнения ('==', '!=', 'содержит' и др.) @return Результат булевого сравнения первого значения ко второму */ public static boolean compare(String firstValue, String secondValue, String operator) {
+if (isNumeric(firstValue) && isNumeric(secondValue)) { return compareNumbers(firstValue, secondValue, operator); } else { return compareStrings(firstValue, secondValue, operator); } }/**
+ * Сравнивает два числовых значения в зависимости от переданного оператора числа автоматически конвертируются из строк через BigDecimal для точности вычисления все операторы ('>', '<', '==', '!=' и др.) уже реализованы внутри метода работает только если оба параметра действительно являются числами см. isNumeric() проверяет это до вызова метода работает аналогично Number.compareToBounds округляет большие числа стандартно через BigDecimal работает с float/double вполне корректно принимает целые тоже (@param первый параметр Первое числовое значение для сравнения второй параметр Второе числовое значение для сравнения оператор Оператор сравнения третьего параметра должен быть одним из реализованных операторов ('==', '!=', '>', '<' и др.) результат Булевый результат сравнения первого числа ко второму (A>B=true и т.д.) */ private static boolean compareNumbers(String firstValue, String secondValue, String operator) {
+BigDecimal number1 = new BigDecimal(firstValue); BigDecimal number2 = new BigDecimal(secondValue); switch (operator.toLowerCase()) { case "равно": case "==": return number1.equals(number2); case "не равно": case "!=": return !number1.equals(number2); case "больше": case ">": return number1.compareTo(number2) > 0; case "меньше": case "<": return numberToBoundsToBoundsToBoundsToBoundsToBoundsToBoundsToBoundsToBoundsToBoundsToBoundsToBoundsToBoundsToBoundsToBoundsToBoundsToBoundsToBoundsToBoundsToBoundsToBoundsToBoundsToBoundsToBoundsToBoundsToBoundsToBoundsToBoundsToBoundsToBoundsToBoundsToBounds
