@@ -1,6 +1,5 @@
 package ru.lanit.at.utils;
 
-
 import com.codeborne.selenide.Selenide;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
@@ -13,19 +12,28 @@ import java.net.URL;
 
 import static io.restassured.RestAssured.given;
 
+/**
+ * Вспомогательный класс для работы с видео в Selenoid.
+ */
 public class VideoSaveHelper {
     private final static Logger LOGGER = LoggerFactory.getLogger(VideoSaveHelper.class);
 
     private final String sessionId;
     private final String hubUrl;
 
+    /**
+     * Конструктор класса VideoSaveHelper.
+     *
+     * @param sessionId идентификатор сессии в Selenoid
+     * @param hubUrl    URL хаба Selenoid
+     */
     public VideoSaveHelper(String sessionId, String hubUrl) {
         this.sessionId = sessionId;
         this.hubUrl = hubUrl;
     }
 
     /**
-     * Метод для прикрепления видео к Аллюр отчету
+     * Метод для прикрепления видео к Аллюр отчету.
      */
     public void attachVideoFileRest() {
         waitVideoFileDone();
@@ -46,9 +54,11 @@ public class VideoSaveHelper {
         }
     }
 
-
     /**
-     * Метод для построения урл с видео файлом
+     * Метод для построения URL с видео файлом.
+     *
+     * @param sessionId идентификатор сессии в Selenoid
+     * @return URL с видео файлом
      */
     private URL buildVideoURL(String sessionId) {
         try {
@@ -62,7 +72,7 @@ public class VideoSaveHelper {
     }
 
     /**
-     * Ожидание формирования видео в селенойде
+     * Ожидание формирования видео в селенойде.
      */
     private void waitVideoFileDone() {
         for (int i = 0; i < 60; i++) {
@@ -71,7 +81,7 @@ public class VideoSaveHelper {
                 return;
             }
             LOGGER.info("Ожидание подготовки видео файла для скачивания");
-            Selenide.sleep(5000);
+            Selenide.sleep(5000); // Ожидание в течении 5 секунд перед следующей проверкой
         }
         throw new RuntimeException("Ошибка ожидания подготовки видео файла для скачивания");
     }
