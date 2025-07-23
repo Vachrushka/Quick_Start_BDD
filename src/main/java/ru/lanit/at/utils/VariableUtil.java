@@ -1,19 +1,21 @@
 package ru.lanit.at.utils;
 
-
 import org.apache.commons.lang3.StringUtils;
 
 import java.math.BigDecimal;
 import java.util.Map;
 
+/**
+ * Класс для работы с переменными и текстовыми данными.
+ */
 public class VariableUtil {
 
     /**
-     * замена контекстных переменных на значения
+     * Заменяет контекстные переменные на их значения в заданном тексте.
      *
-     * @param preBody текст
-     * @param vars    контекстные переменные
-     * @return значение
+     * @param preBody Текст, содержащий контекстные переменные в формате ${varName}.
+     * @param vars    Карта с ключами-переменными и соответствующими им значениями.
+     * @return Обработанный текст с заменёнными значениями переменных.
      */
     public static String replaceVars(String preBody, Map<String, Object> vars) {
         StringBuilder replacedText = new StringBuilder(preBody);
@@ -38,10 +40,10 @@ public class VariableUtil {
     }
 
     /**
-     * убирает лишние символы (обычно для json)
+     * Удаляет лишние символы из текста, обычно для обработки JSON строк.
      *
-     * @param in текст
-     * @return текст
+     * @param in Объект, который будет преобразован в строку и обработан.
+     * @return Очищенная строка без лишних символов.
      */
     public static String extractBrackets(Object in) {
         if (in == null) {
