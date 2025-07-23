@@ -1,25 +1,27 @@
 package ru.lanit.at.utils;
 
-
 import org.apache.commons.lang3.StringUtils;
 
 import java.math.BigDecimal;
 import java.util.Map;
 
+/**
+ * Утилитный класс для работы с переменными и текстом.
+ */
 public class VariableUtil {
 
     /**
-     * замена контекстных переменных на значения
+     * Замена контекстных переменных на значения в заданном тексте.
      *
-     * @param preBody текст
-     * @param vars    контекстные переменные
-     * @return значение
+     * @param preBody Исходный текст, содержащий контекстные переменные в формате ${variable}.
+     * @param vars    Карта с контекстными переменными, где ключ - имя переменной, значение - значение переменной.
+     * @return Текст после замены всех найденных контекстных переменных на их значения.
      */
     public static String replaceVars(String preBody, Map<String, Object> vars) {
         StringBuilder replacedText = new StringBuilder(preBody);
 
-        final String patternStartVar = "${";
-        final String patternEndVar = "}";
+        final String patternStartVar = "${"; // Шаблон начала контекстной переменной
+        final String patternEndVar = "}";   // Шаблон конца контекстной переменной
 
         while (true) {
             int fi = replacedText.indexOf(patternStartVar);
@@ -38,10 +40,10 @@ public class VariableUtil {
     }
 
     /**
-     * убирает лишние символы (обычно для json)
+     * Удаление лишних символов из строки, обычно для преобразования JSON-подобных строк.
      *
-     * @param in текст
-     * @return текст
+     * @param in Входные данные, которые могут быть преобразованы в строку.
+     * @return Обработанная строка без лишних символов.
      */
     public static String extractBrackets(Object in) {
         if (in == null) {
@@ -50,11 +52,14 @@ public class VariableUtil {
         String op = in.toString();
         String replace;
         String replace2;
+        // Проверка, начинается ли строка с "[", заканчивается на "]" и не содержит ","
         if (op.startsWith("[") && op.endsWith("]") && !op.contains(",")) {
             replace = StringUtils.replace(StringUtils.replace(op, "[", ""), "]", "");
+            // Удаление кавычек в начале и конце строки, если они есть
             if (StringUtils.startsWith(replace, "\"") && StringUtils.endsWith(replace, "\"")) {
                 replace2 = StringUtils.replace(replace, "\"", "");
                 try {
+                    // Проверка, является ли строка числом
                     if (replace2.matches("^[0-9]+$")) {
                         new BigDecimal(replace2);
                     }
@@ -66,6 +71,7 @@ public class VariableUtil {
                 return replace;
             }
         }
+        // Проверка, начинается ли строка с "[[" и заканчивается на "]]" или с "[" и заканчивается на "]"
         if (op.startsWith("[[") && op.endsWith("]]") || op.startsWith("[") && op.endsWith("]")) {
             op = op.replaceFirst("\\[", "");
             int lastIndex = op.lastIndexOf("]");
