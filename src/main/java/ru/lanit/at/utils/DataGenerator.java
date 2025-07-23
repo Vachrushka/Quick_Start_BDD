@@ -5,6 +5,9 @@ import java.util.concurrent.ThreadLocalRandom;
 import static org.apache.commons.lang3.RandomStringUtils.randomAlphabetic;
 import static org.apache.commons.lang3.RandomStringUtils.randomNumeric;
 
+/**
+ * Класс для генерации тестовых данных на основе заданных масок.
+ */
 public class DataGenerator {
 
     /**
@@ -14,7 +17,8 @@ public class DataGenerator {
      * <br/> D - цифра
      * <br/> E - английская буква
      *
-     * @return - рандомная строка
+     * @param mask строка-маска для генерации данных
+     * @return сгенерированная случайная строка, соответствующая маске
      */
     public static String generateValueByMask(String mask) {
         StringBuilder result = new StringBuilder();
@@ -40,16 +44,16 @@ public class DataGenerator {
     }
 
     /**
-     * рандомная русская буква
+     * Генерирует случайную русскую букву.
      *
-     * @return рандомная русская буква
+     * @return строка, содержащая одну случайную русскую букву
      */
     private static String getRussianLetter() {
-        int leftLimit = 1040;
-        int rightLimit = leftLimit + 33;
+        int leftLimit = 1040; // Начальный код первой кириллической буквы в Unicode
+        int rightLimit = leftLimit + 33; // Конечный код последней кириллической буквы в Unicode
         String res = "";
-        int a = ThreadLocalRandom.current().nextInt(leftLimit, rightLimit + 1);
-        char symbol = (char) a;
+        int a = ThreadLocalRandom.current().nextInt(leftLimit, rightLimit + 1); // Генерация случайного числа в пределах кодов кириллицы
+        char symbol = (char) a; // Преобразование числа в символ
         res += symbol;
         return res;
     }
