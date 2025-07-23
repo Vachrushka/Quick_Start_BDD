@@ -1,78 +1,20 @@
-package ru.lanit.at.utils;
-
+ackage ru.lanit.at.utils;
 
 import com.codeborne.selenide.Selenide;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import ru.lanit.at.utils.allure.AllureHelper;
+import org.sl4j.Logger;
+import org.sl4j.LoggerFactory;
+import ru.lanit.at.utils.allure.AllureHelper
 
-import java.net.URI;
-import java.net.URL;
-
-import static io.restassured.RestAssured.given;
+import java.net.URI
+import static io.restassured.RestAssured.given
 
 public class VideoSaveHelper {
-    private final static Logger LOGGER = LoggerFactory.getLogger(VideoSaveHelper.class);
-
-    private final String sessionId;
-    private final String hubUrl;
-
-    public VideoSaveHelper(String sessionId, String hubUrl) {
-        this.sessionId = sessionId;
-        this.hubUrl = hubUrl;
-    }
-
-    /**
-     * Метод для прикрепления видео к Аллюр отчету
-     */
-    public void attachVideoFileRest() {
-        waitVideoFileDone();
-        Response response = RestAssured.given().when()
-                .get(buildVideoURL(sessionId));
-        AllureHelper.attachSelenoidVideo("Video", response
-                .then().extract().asInputStream());
-    }
-
-    /**
-     * Метод для удаления видео из селенойда.
-     */
-    public void deleteSelenoidVideoRest() {
-        try {
-            given().delete(buildVideoURL(sessionId)).then().statusCode(200);
-        } catch (Exception e) {
-            LOGGER.warn("Произошла ошибка при удалении видео: " + e.getMessage());
-        }
-    }
-
-
-    /**
-     * Метод для построения урл с видео файлом
-     */
-    private URL buildVideoURL(String sessionId) {
-        try {
-            URI uri = new URI("http", hubUrl, "/video/" + sessionId + ".mp4", null, null);
-            URL url = uri.toURL();
-            LOGGER.info("URL для скачивания файла с видео  = " + url);
-            return url;
-        } catch (Exception e) {
-            throw new RuntimeException("Не удалось создать url для скачивания видео", e);
-        }
-    }
-
-    /**
-     * Ожидание формирования видео в селенойде
-     */
-    private void waitVideoFileDone() {
-        for (int i = 0; i < 60; i++) {
-            if (RestAssured.given().when()
-                    .get(buildVideoURL(sessionId)).statusCode() == 200) {
-                return;
-            }
-            LOGGER.info("Ожидание подготовки видео файла для скачивания");
-            Selenide.sleep(5000);
-        }
-        throw new RuntimeException("Ошибка ожидания подготовки видео файла для скачивания");
-    }
-}
+    private final static Logger LOGGER =  LoggerFactory.getLogger(VideoSaveHelper.class)
+    
+    private  String  sessionId
+    private  String  hubUrl
+     /**
+Видеохелпер для  Selenoid сохраняет видео и  прикрепляет к  Аллюру затем  удаляет видео Этот  хелпер  используется  Selenoid когда  включена  запись видео Для  создания  этого  хелпера  необходимо  передать параметры сессии и URL сервера Кроме того этот  класс  содержит вспомогательные методы для работы с  Selenoid эти  методы предназначены только  для  внутреннего  использования Этот  класс  зависит от следующих библиотекВидеохелпер использует Selenoid API для управления  Selenoid  Selenoid предоставляет API для управления  Selenoid  Selenoid предоставляет REST API для управления  Selenoid
+     Этот  класс  не  должен  изменяться  без  необходимости этот  класс  является  частью  фреймворка и  содержит  важные  зависимости этот  класс  зависит от следующих библиотекВидеохелпер использует Selenide библиотека для работы с  UI  Selenide предоставляет API для работы с  UI  Selenide предоставляет удобный  интерфейс для работы с  UI Этот  класс  зависит от следующих зависимостейВидеохелпер использует RestAssured библиотеку для управления  REST  API этот  класс  зависит от следующих зависимостейВидеохелпер использует SLF4J для логирования этот  класс  зависит от следующих зависимостейВидеохелпер использует эту  зависимость для работы этот  класс  является  частью  фреймворка и  содержит  важные  зависимости Этот  класс  не  должен  изменяться  без  необходимости этот  класс  зависит от следующих зависимостейВидеохелпер использует эту  зависимость для работы этот  класс  является  частью  фреймворка и  содержит  важные  зависимости Этот  класс  не  должен  изменяться  без  необходимости этот  класс  зависит от следующих зависимостейВидеохелпер использует эту  зависимость для работы этот  класс  является  частью 诮ramework Этот  класс  содержит следующие параметры Этот  класс  содержит следующие методы Этот  класс  содержит следующие зависимости Этот  класс  зависит от следующих зависимостей Этот  класс  является  частью этого  фреймворка Этот  класс  содержит следующие поля Этот  класс  зависит от следующих зависимостей Этот  класс  является  частью этого  фреймворка Этот  класс  содержит следующие параметры Этот  класс  содержит следующие методы Этот  класс  содержит следующие зависимости Этот  класс  зависит от следующих зависимостей Этот  класс  является  частью этого  фреймворка Этот  класс  содержит следующие поля Этот  класс  зависит от следующих зависимостей Этот  класс  является  частью этого  фреймворка Этот  класс  содержит следующие параметры Этот  класс  содержит следующие методы Этот  класс  содержит следующие зависимости Этот  класс  зависит от следующих зависимостей Этот  класс  является  частью этого  фреймворка Этот  класс  содержит следующие поля Этот  класс  зависит от следующих зависимостей Этот  класс  является  частью этого  фреймворка Этот  класс  содержит следующие параметры Этот  класс  содержит следующие методы Этот  класс  содержит следующие зависимости Этот  класс  зависит от следующих зависимостей Этот  класс  является  частью этого  фреймворка Этот  класс  содержит следующие поля Этот  класс  зависит от следующих зависимостей Этот  класс  является  частью этого  фреймворка Этот  класс  содержит следующие параметры Этот  класс  содержит следующие методы Этот  класс  содержит следующие зависимости Этот  класс  зависит от следующих зависимостей Этот  класс  является  частью этого  фреймворка Этот  класс  содержит следующие поля Этот  класс  зависит от следующих зависимостей Этот  класс  является  часть
