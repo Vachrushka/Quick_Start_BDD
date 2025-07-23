@@ -8,6 +8,14 @@ import java.math.BigDecimal;
  * Created by Sorokin Boris on 21.01.2022.
  */
 public class CompareUtil {
+    /**
+     * Сравнивает два значения на основе заданного оператора.
+     *
+     * @param firstValue  первое значение для сравнения
+     * @param secondValue второе значение для сравнения
+     * @param operator    строковое представление оператора сравнения (например, "==", ">", "<")
+     * @return результат сравнения двух значений на основе оператора
+     */
     public static boolean compare(String firstValue, String secondValue, String operator) {
         if (isNumeric(firstValue) && isNumeric(secondValue)) {
             return compareNumbers(firstValue, secondValue, operator);
@@ -16,6 +24,14 @@ public class CompareUtil {
         }
     }
 
+    /**
+     * Сравнивает два строковых значения на основе заданного оператора.
+     *
+     * @param firstValue  первое строковое значение для сравнения
+     * @param secondValue второе строковое значение для сравнения
+     * @param operator    строковое представление оператора сравнения (например, "==", "!=", "содержит", "не содержит")
+     * @return результат сравнения двух строковых значений на основе оператора
+     */
     private static boolean compareStrings(String firstValue, String secondValue, String operator) {
         switch (operator.toLowerCase()) {
             case "равно":
@@ -34,6 +50,14 @@ public class CompareUtil {
         }
     }
 
+    /**
+     * Сравнивает два числовых значения на основе заданного оператора.
+     *
+     * @param firstValue  первое числовое значение для сравнения
+     * @param secondValue второе числовое значение для сравнения
+     * @param operator    строковое представление оператора сравнения (например, "==", "!=", ">", "<")
+     * @return результат сравнения двух числовых значений на основе оператора
+     */
     private static boolean compareNumbers(String firstValue, String secondValue, String operator) {
         BigDecimal number1 = new BigDecimal(firstValue);
         BigDecimal number2 = new BigDecimal(secondValue);
@@ -56,6 +80,12 @@ public class CompareUtil {
         }
     }
 
+    /**
+     * Проверяет, может ли строковое значение быть числом.
+     *
+     * @param strNum строковое значение для проверки
+     * @return true, если строковое значение может быть преобразовано в число; false в противном случае
+     */
     private static boolean isNumeric(String strNum) {
         return NumberUtils.isParsable(strNum);
     }
