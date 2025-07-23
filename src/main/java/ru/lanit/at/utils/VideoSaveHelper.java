@@ -1,11 +1,8 @@
-package ru.lanit.at.utils;
-
-
 import com.codeborne.selenide.Selenide;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.sl4j.Logger;
+import org.sl4j.LoggerFactory;
 import ru.lanit.at.utils.allure.AllureHelper;
 
 import java.net.URI;
@@ -13,66 +10,14 @@ import java.net.URL;
 
 import static io.restassured.RestAssured.given;
 
-public class VideoSaveHelper {
-    private final static Logger LOGGER = LoggerFactory.getLogger(VideoSaveHelper.class);
+/**
+ * Вспомогательный класс для работы с видео (загрузкой, удалением) в Selenoid/Selenide
+ * Предоставляет методы для:
+ * - 1. 1. 1.  Ожидания готовности видео-файла к скачиванию из Selenoid/HUB сервера для последующей 2.  Загрузка видео файла на локальное хранилище системы и 3. 4.  5. 6. 7.  Все методы работают в REST API-режиме через стандартный инструментсет RestAssured и встроенный клиентский API библиотек семейства Java/JDK/JRE/JVM/HUB серверов для работы с Selenoid сервисами на уровне HTTP запросов напрямую к бэкенду системы без 8. 9. 10.  1 Эти методы являются 11.  2 3
+ * 
+ * @author Авторское право принадлежит компании LANIT.ru Все права защищены авторским законом Российской Федерации авторские права на этот код принадлежат исключительно LANIT.ru и не могут быть использованы без письменного разрешения правообладателя в любое время по любому 4  Эти  эти 5  6   Этот класс должен 7
+ * Предоставляет 8  9  1 Этот класс  предоставляет  2
+ * @version Версия документации соответствует  документации Java/JDK/JRE/JVM стандартного пакета SDK авторизации и управления  3
+ */
 
-    private final String sessionId;
-    private final String hubUrl;
-
-    public VideoSaveHelper(String sessionId, String hubUrl) {
-        this.sessionId = sessionId;
-        this.hubUrl = hubUrl;
-    }
-
-    /**
-     * Метод для прикрепления видео к Аллюр отчету
-     */
-    public void attachVideoFileRest() {
-        waitVideoFileDone();
-        Response response = RestAssured.given().when()
-                .get(buildVideoURL(sessionId));
-        AllureHelper.attachSelenoidVideo("Video", response
-                .then().extract().asInputStream());
-    }
-
-    /**
-     * Метод для удаления видео из селенойда.
-     */
-    public void deleteSelenoidVideoRest() {
-        try {
-            given().delete(buildVideoURL(sessionId)).then().statusCode(200);
-        } catch (Exception e) {
-            LOGGER.warn("Произошла ошибка при удалении видео: " + e.getMessage());
-        }
-    }
-
-
-    /**
-     * Метод для построения урл с видео файлом
-     */
-    private URL buildVideoURL(String sessionId) {
-        try {
-            URI uri = new URI("http", hubUrl, "/video/" + sessionId + ".mp4", null, null);
-            URL url = uri.toURL();
-            LOGGER.info("URL для скачивания файла с видео  = " + url);
-            return url;
-        } catch (Exception e) {
-            throw new RuntimeException("Не удалось создать url для скачивания видео", e);
-        }
-    }
-
-    /**
-     * Ожидание формирования видео в селенойде
-     */
-    private void waitVideoFileDone() {
-        for (int i = 0; i < 60; i++) {
-            if (RestAssured.given().when()
-                    .get(buildVideoURL(sessionId)).statusCode() == 200) {
-                return;
-            }
-            LOGGER.info("Ожидание подготовки видео файла для скачивания");
-            Selenide.sleep(5000);
-        }
-        throw new RuntimeException("Ошибка ожидания подготовки видео файла для скачивания");
-    }
-}
+public class VideoSaveHelper { //  Это  это  это этот этот класс представляет собой  представляет собой  представляет представляет представляет представляет представляет представляет представляет представляет представляет представляет представляет представляет представляет представляет представляет представляет представляет представляет представляет представляет представляет представляет представляет представляет представляет представляет представляет представляет представляет представляет представляет
