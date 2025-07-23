@@ -1,275 +1,1137 @@
-## Шаблон Фреймворка  для запуска автотестов
-BDD фреймворк для автотестов на Java, использующий:
-- [Selenide](https://ru.selenide.org) для тестирования Web UI
-- [Cucumber](https://cucumber.io) для написания сценариев в стиле BDD
-- [REST assured](https://rest-assured.io) для тестирования REST API
+<div id="top">
 
-## Как начать писать WEB автотесты
-## 1.  Page Objects
-В модуле ***autotest-web*** в директории ***src/main/java/pages*** находятся классы ***PageObjects***<br/>
-**1.1** Каждый ***PageObject*** должен наследоваться от класса ***WebPage***<br/>
-**1.2** Над классом необходимо проставить аннотацию *@Name(**value** = "<имя страницы>")*<br/>
-Пример:<br/>
-```java
-@Name(value = "Главная страница приложения")
-public class MainPage extends WebPage {
+<!-- HEADER STYLE: COMPACT -->
+<img src="readmeai_rus/assets/logos/ice.svg" width="30%" align="left" style="margin-right: 15px">
 
-    @Name("Слайдер")
-    private SelenideElement uuid = $(".slick-track");
-}
-```
-## 2. Степы
-**2.1** В классе со степами необходимо наследовать от класса AbstractWebSteps и конструктор класса следующим образом:<br/>
-```java
-public class WebActionSteps extends AbstractWebSteps {
+# TMPBFT6K9Q9
+<em></em>
 
-    public WebActionSteps(PageManager pageManager) {
-        super(pageManager);
-    }
-    // steps
-}
-```
-* ссылка ***pageManager*** хранит в себе инициализированный контекст текущей страницы, с помощью которой можно достать элемент через ***value*** аннотации  ***@Name*** элемента <br/>
-* При компиляции ссылка ***pageManager*** проинициализируется автоматически путем Dependency Injection через PicoContainer <br/>
-* Более подробно о подходе можно ознакомиться по ссылке [Cucumber PicoContainer](https://cucumber.io/docs/cucumber/state/) <br/>
+<!-- BADGES -->
+<!-- local repository, no metadata badges. -->
+
+<em>Built with the tools and technologies:</em>
+
+<img src="https://img.shields.io/badge/JSON-000000.svg?style=flat-square&logo=JSON&logoColor=white" alt="JSON">
+<img src="https://img.shields.io/badge/XML-005FAD.svg?style=flat-square&logo=XML&logoColor=white" alt="XML">
+
+<br clear="left"/>
+
+## 🌈 Table of Contents
+
+<details>
+<summary>Table of Contents</summary>
+
+- [🌈 Table of Contents](#-table-of-contents)
+- [🔴 Overview](#-overview)
+- [🟠 Features](#-features)
+- [🟡 Project Structure](#-project-structure)
+    - [🟢 Project Index](#-project-index)
+- [🔵 Getting Started](#-getting-started)
+    - [🟣 Prerequisites](#-prerequisites)
+    - [⚫ Installation](#-installation)
+    - [⚪ Usage](#-usage)
+    - [🟤 Testing](#-testing)
+- [🌟 Roadmap](#-roadmap)
+- [🤝 Contributing](#-contributing)
+- [📜 License](#-license)
+- [✨ Acknowledgments](#-acknowledgments)
+
+</details>
+
+---
+
+## 🔴 Overview
 
 
 
-**2.2** Пример инициализации страницы:<br/>
-Для того, чтобы получить доступ к элементу, нам необходимо перед этим проинициализировать ***PageObject*** <br/>
-**pageName** - это value аннотации **Name** класса ***PageObject*** - в нашем примере *"Google"*
-```java
-public void setPage(String pageName) {
-        WebPage page = getPage(pageName);
-        pageManager.setCurrentPage(page);
-}
-```
-**2.3** Теперь страница проинициализирована и получить доступ к элементам можно по его имени ***(value)***<br/>
-```java
-@Если("кликнуть на элемент {string}")
-public void clickOnElement(String elementName) {
-    SelenideElement element = pageManager
-                        .getCurrentPage()
-                        .getElement(elementName);
-    element.shouldBe(visible).click();
-}
-```
+---
 
-**2.4** Осуществление мягких проверок (SoftAssert)<br/>
-В конфигурации Selenide есть параметр Configuration.assertionMode, который не отрабатывает должным образом в связке с Cucumber и потому его использование в проекте не допускается.
-Для осуществления мягких проверок следует использовать класс ru.lanit.at.assertion.AssertsManager. 
-Пример использования (Проверка утверждений у SelenideElement) 
+## 🟠 Features
 
-```java
-public static void elementContainsText(SelenideElement element, String text) {
-        element.execute(Commands.checkSoft(Condition.text(text), Duration.ofSeconds(10)));
-}
-```
+<code>❯ REPLACE-ME</code>
 
-**2.5** Расширение и изменения методов SelenideElement с помощью механизма SPI <br/>
-Если нужно изменить поведение стандартных методов SelenideElement,  это можно сделать след образом.
-В классе ru.lanit.at.utils.selenide.extensions.CustomCommands, необходимо релизовать свою логику, например код ниже, будет перед осуществлением клика, прикладывать скриншот элемента, на который будет происходить нажатие.    
-```java
-public <T> T execute(Object proxy, WebElementSource webElementSource, String methodName, @Nullable Object[] args) throws IOException {
-        if(methodName.equals("click")){
-            addAllureScreenshootElement((SelenideElement)proxy);
-        }
-        return super.execute(proxy, webElementSource, methodName, args);
-    }
+---
 
-    private void addAllureScreenshootElement(SelenideElement selenideElement){
-        AllureHelper.attachScreenShot("Клик на элементе ", selenideElement.getScreenshotAs(OutputType.BYTES));
-    }
-```
-Изменения логики формирования Page объектов, осуществляется в классе ru.lanit.at.utils.selenide.extensions.CustomSelenidePageFactory. С помощью этого класса можно расширить/изменить логику инициализации элементов. 
+## 🟡 Project Structure
 
-## 3. Тесты
-
-**3.1** Написание сценариев
-```gherkin
-#language:ru
-Функционал: Поиск гугл
-  Сценарий: Открытие страницы google.com, ввод значения в поиск
-
-    * открыть браузер
-    * инициализация страницы "Google"
-    * ввести в поле "поле поиска" значение "Погода в Москве"
-    * на странице имеется элемент "результаты поиска"
-    * кликнуть на элемент "кнопка поиска"
-    * инициализация страницы "страница результатов поиска"
-    * на странице присутствует текст "Погода в Москве"
-```
-* Шаг 1 - открытие веб страницы
-* Шаг 2 - инициализация ***PageObject*** через его ***value*** аннотации ***@Name***
-* Шаг 3 - как в примере **2.3** получаем текущий элемент по его ***value*** аннотации ***@Name*** и производим действия/проверки
-
-**3.2** Сценарии из фрагментов
-Начиная с версии 1.2, фреймворк поддержиивает напиисание сценариев из фрагментов. Фрагменты должны храниться в 
-директории "fragments" в корне проекта в файлах с расширением *.feature. Каждый фрагмент должен быть выделен в отдельный
-сценарий и аннотирован @fragment
-```gherkin
-@fragment
-Сценарий: открытие виджета
-
-    * на странице имеется элемент "кнопка поиска"
-    * кликнуть на элемент "кнопка поиска"
-    * переход на страницу "Google страница результатов"
-    * на странице имеется элемент "виджет погоды"
-```  
-Чтобы использовать фрагмент, в сценарии следует добавить шаг вида 
-
-```gherkin
- * вызвать фрагмент "открытие виджета"
-```
-Передаваемый текстовый параметр шага должен соответвовать имени сценария, содержащего фрагмент. Перед запуском тестов,
-фреймворк анализирует содержимое всех фича-файлов и заменяет шаг * вызвать фрагмент"{string}" на группу шагов из 
-соотвествующего фрагмента. 
-!IMPORTANT! 
-Чтобы функционал работал корректно, компиляцию проекта необходимо выполнять при помощи команды mvn compile. 
-Для запуска фич по отдельности через функционал или отладчик IDEA внесите измение в шаблон конфигураци Cucumber:
-Run/Debug Configurations/ Edit configurations template / Cucumber Java / Build Добавить действие Maven "compile"
-![feature](images/cucumber_compile.png)
-Для запуска фрагментов через Maven дополнительных настроек не требуется.
-
-## 4. Настройки
-В директории ***autotest-web/src/test/resources/config*** имеются примеры *config-файлов* для разных браузеров и общих настроек запуска.
-
-configuration.properties 
-```properties
-stand= названия стенда для тестирования  в классе (ru.lanit.at.utils.Stand) содержатся адреса стендов
-screen_after_step=false - необходимость прикреплять скриншот к каждому шагу
-baseUrl=https://petstore.swagger.io/v2/ - базовый url для апи запросов
-
-remoteUrl=127.0.0.1:4444 - адрес удаленного хаба/selenoid. 
-enableVNC=true - возможность отображения работы теста в браузере, переменная применима только selenoid. 
-enableVideo=true - возможность записывать видео, переменная применима только selenoid.
-enableLog=true - флаг для сохранения логов selenoid контейнера, переменная применима только selenoid.
-
+```sh
+└── tmpbft6k9q9/
+    ├── README.md
+    ├── fragments
+    │   ├── DynamicFragmentExample.feature
+    │   └── Example.feature
+    ├── images
+    │   ├── allure.png
+    │   ├── allure_report.png
+    │   ├── allure_report_steps.png
+    │   ├── cucumber_compile.png
+    │   └── run-feature.png
+    ├── pom.xml
+    └── src
+        ├── main
+        └── test
 ```
 
-chrome.properties 
-```properties
-webdriver.browser.size=1920x1080 - разрешение браузера
-webdriver.browser.name=chrome  - название браузера
-webdriver.timeoutSeconds=4  - таймаут ожидания состояния веб-элементов
-polling.timeoutMs=200  - периодичность опроса веб-элемента
-webdriver.version=91.0  - версия веб-драйвера
+### 🟢 Project Index
 
+<details open>
+	<summary><b><code>TMPBFT6K9Q9/</code></b></summary>
+	<!-- __root__ Submodule -->
+	<details>
+		<summary><b>__root__</b></summary>
+		<blockquote>
+			<div class='directory-path' style='padding: 8px 0; color: #666;'>
+				<code><b>⦿ __root__</b></code>
+			<table style='width: 100%; border-collapse: collapse;'>
+			<thead>
+				<tr style='background-color: #f8f9fa;'>
+					<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+					<th style='text-align: left; padding: 8px;'>Summary</th>
+				</tr>
+			</thead>
+				<tr style='border-bottom: 1px solid #eee;'>
+					<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/pom.xml'>pom.xml</a></b></td>
+					<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+				</tr>
+			</table>
+		</blockquote>
+	</details>
+	<!-- fragments Submodule -->
+	<details>
+		<summary><b>fragments</b></summary>
+		<blockquote>
+			<div class='directory-path' style='padding: 8px 0; color: #666;'>
+				<code><b>⦿ fragments</b></code>
+			<table style='width: 100%; border-collapse: collapse;'>
+			<thead>
+				<tr style='background-color: #f8f9fa;'>
+					<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+					<th style='text-align: left; padding: 8px;'>Summary</th>
+				</tr>
+			</thead>
+				<tr style='border-bottom: 1px solid #eee;'>
+					<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/fragments/DynamicFragmentExample.feature'>DynamicFragmentExample.feature</a></b></td>
+					<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+				</tr>
+				<tr style='border-bottom: 1px solid #eee;'>
+					<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/fragments/Example.feature'>Example.feature</a></b></td>
+					<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+				</tr>
+			</table>
+		</blockquote>
+	</details>
+	<!-- src Submodule -->
+	<details>
+		<summary><b>src</b></summary>
+		<blockquote>
+			<div class='directory-path' style='padding: 8px 0; color: #666;'>
+				<code><b>⦿ src</b></code>
+			<!-- main Submodule -->
+			<details>
+				<summary><b>main</b></summary>
+				<blockquote>
+					<div class='directory-path' style='padding: 8px 0; color: #666;'>
+						<code><b>⦿ src.main</b></code>
+					<!-- java Submodule -->
+					<details>
+						<summary><b>java</b></summary>
+						<blockquote>
+							<div class='directory-path' style='padding: 8px 0; color: #666;'>
+								<code><b>⦿ src.main.java</b></code>
+							<!-- ru Submodule -->
+							<details>
+								<summary><b>ru</b></summary>
+								<blockquote>
+									<div class='directory-path' style='padding: 8px 0; color: #666;'>
+										<code><b>⦿ src.main.java.ru</b></code>
+									<!-- lanit Submodule -->
+									<details>
+										<summary><b>lanit</b></summary>
+										<blockquote>
+											<div class='directory-path' style='padding: 8px 0; color: #666;'>
+												<code><b>⦿ src.main.java.ru.lanit</b></code>
+											<!-- at Submodule -->
+											<details>
+												<summary><b>at</b></summary>
+												<blockquote>
+													<div class='directory-path' style='padding: 8px 0; color: #666;'>
+														<code><b>⦿ src.main.java.ru.lanit.at</b></code>
+													<!-- utils Submodule -->
+													<details>
+														<summary><b>utils</b></summary>
+														<blockquote>
+															<div class='directory-path' style='padding: 8px 0; color: #666;'>
+																<code><b>⦿ src.main.java.ru.lanit.at.utils</b></code>
+															<table style='width: 100%; border-collapse: collapse;'>
+															<thead>
+																<tr style='background-color: #f8f9fa;'>
+																	<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+																	<th style='text-align: left; padding: 8px;'>Summary</th>
+																</tr>
+															</thead>
+																<tr style='border-bottom: 1px solid #eee;'>
+																	<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/utils/CompareUtil.java'>CompareUtil.java</a></b></td>
+																	<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																</tr>
+																<tr style='border-bottom: 1px solid #eee;'>
+																	<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/utils/DataGenerator.java'>DataGenerator.java</a></b></td>
+																	<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																</tr>
+																<tr style='border-bottom: 1px solid #eee;'>
+																	<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/utils/VariableUtil.java'>VariableUtil.java</a></b></td>
+																	<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																</tr>
+																<tr style='border-bottom: 1px solid #eee;'>
+																	<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/utils/VideoSaveHelper.java'>VideoSaveHelper.java</a></b></td>
+																	<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																</tr>
+																<tr style='border-bottom: 1px solid #eee;'>
+																	<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/utils/ErrorMessage.java'>ErrorMessage.java</a></b></td>
+																	<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																</tr>
+																<tr style='border-bottom: 1px solid #eee;'>
+																	<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/utils/Stand.java'>Stand.java</a></b></td>
+																	<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																</tr>
+																<tr style='border-bottom: 1px solid #eee;'>
+																	<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/utils/Sleep.java'>Sleep.java</a></b></td>
+																	<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																</tr>
+																<tr style='border-bottom: 1px solid #eee;'>
+																	<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/utils/JsonUtil.java'>JsonUtil.java</a></b></td>
+																	<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																</tr>
+																<tr style='border-bottom: 1px solid #eee;'>
+																	<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/utils/RegexUtil.java'>RegexUtil.java</a></b></td>
+																	<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																</tr>
+																<tr style='border-bottom: 1px solid #eee;'>
+																	<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/utils/ContextHolder.java'>ContextHolder.java</a></b></td>
+																	<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																</tr>
+																<tr style='border-bottom: 1px solid #eee;'>
+																	<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/utils/FileUtil.java'>FileUtil.java</a></b></td>
+																	<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																</tr>
+															</table>
+															<!-- reflections Submodule -->
+															<details>
+																<summary><b>reflections</b></summary>
+																<blockquote>
+																	<div class='directory-path' style='padding: 8px 0; color: #666;'>
+																		<code><b>⦿ src.main.java.ru.lanit.at.utils.reflections</b></code>
+																	<table style='width: 100%; border-collapse: collapse;'>
+																	<thead>
+																		<tr style='background-color: #f8f9fa;'>
+																			<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+																			<th style='text-align: left; padding: 8px;'>Summary</th>
+																		</tr>
+																	</thead>
+																		<tr style='border-bottom: 1px solid #eee;'>
+																			<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/utils/reflections/ReflectionUtil.java'>ReflectionUtil.java</a></b></td>
+																			<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																		</tr>
+																	</table>
+																</blockquote>
+															</details>
+															<!-- selenide Submodule -->
+															<details>
+																<summary><b>selenide</b></summary>
+																<blockquote>
+																	<div class='directory-path' style='padding: 8px 0; color: #666;'>
+																		<code><b>⦿ src.main.java.ru.lanit.at.utils.selenide</b></code>
+																	<table style='width: 100%; border-collapse: collapse;'>
+																	<thead>
+																		<tr style='background-color: #f8f9fa;'>
+																			<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+																			<th style='text-align: left; padding: 8px;'>Summary</th>
+																		</tr>
+																	</thead>
+																		<tr style='border-bottom: 1px solid #eee;'>
+																			<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/utils/selenide/DriverManager.java'>DriverManager.java</a></b></td>
+																			<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																		</tr>
+																	</table>
+																	<!-- command Submodule -->
+																	<details>
+																		<summary><b>command</b></summary>
+																		<blockquote>
+																			<div class='directory-path' style='padding: 8px 0; color: #666;'>
+																				<code><b>⦿ src.main.java.ru.lanit.at.utils.selenide.command</b></code>
+																			<table style='width: 100%; border-collapse: collapse;'>
+																			<thead>
+																				<tr style='background-color: #f8f9fa;'>
+																					<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+																					<th style='text-align: left; padding: 8px;'>Summary</th>
+																				</tr>
+																			</thead>
+																				<tr style='border-bottom: 1px solid #eee;'>
+																					<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/utils/selenide/command/Commands.java'>Commands.java</a></b></td>
+																					<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																				</tr>
+																			</table>
+																		</blockquote>
+																	</details>
+																	<!-- extensions Submodule -->
+																	<details>
+																		<summary><b>extensions</b></summary>
+																		<blockquote>
+																			<div class='directory-path' style='padding: 8px 0; color: #666;'>
+																				<code><b>⦿ src.main.java.ru.lanit.at.utils.selenide.extensions</b></code>
+																			<table style='width: 100%; border-collapse: collapse;'>
+																			<thead>
+																				<tr style='background-color: #f8f9fa;'>
+																					<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+																					<th style='text-align: left; padding: 8px;'>Summary</th>
+																				</tr>
+																			</thead>
+																				<tr style='border-bottom: 1px solid #eee;'>
+																					<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/utils/selenide/extensions/CustomSelenidePageFactory.java'>CustomSelenidePageFactory.java</a></b></td>
+																					<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																				</tr>
+																				<tr style='border-bottom: 1px solid #eee;'>
+																					<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/utils/selenide/extensions/CustomCommands.java'>CustomCommands.java</a></b></td>
+																					<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																				</tr>
+																			</table>
+																		</blockquote>
+																	</details>
+																</blockquote>
+															</details>
+															<!-- web Submodule -->
+															<details>
+																<summary><b>web</b></summary>
+																<blockquote>
+																	<div class='directory-path' style='padding: 8px 0; color: #666;'>
+																		<code><b>⦿ src.main.java.ru.lanit.at.utils.web</b></code>
+																	<!-- annotations Submodule -->
+																	<details>
+																		<summary><b>annotations</b></summary>
+																		<blockquote>
+																			<div class='directory-path' style='padding: 8px 0; color: #666;'>
+																				<code><b>⦿ src.main.java.ru.lanit.at.utils.web.annotations</b></code>
+																			<table style='width: 100%; border-collapse: collapse;'>
+																			<thead>
+																				<tr style='background-color: #f8f9fa;'>
+																					<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+																					<th style='text-align: left; padding: 8px;'>Summary</th>
+																				</tr>
+																			</thead>
+																				<tr style='border-bottom: 1px solid #eee;'>
+																					<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/utils/web/annotations/Name.java'>Name.java</a></b></td>
+																					<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																				</tr>
+																			</table>
+																		</blockquote>
+																	</details>
+																	<!-- properties Submodule -->
+																	<details>
+																		<summary><b>properties</b></summary>
+																		<blockquote>
+																			<div class='directory-path' style='padding: 8px 0; color: #666;'>
+																				<code><b>⦿ src.main.java.ru.lanit.at.utils.web.properties</b></code>
+																			<table style='width: 100%; border-collapse: collapse;'>
+																			<thead>
+																				<tr style='background-color: #f8f9fa;'>
+																					<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+																					<th style='text-align: left; padding: 8px;'>Summary</th>
+																				</tr>
+																			</thead>
+																				<tr style='border-bottom: 1px solid #eee;'>
+																					<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/utils/web/properties/WebConfigurations.java'>WebConfigurations.java</a></b></td>
+																					<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																				</tr>
+																				<tr style='border-bottom: 1px solid #eee;'>
+																					<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/utils/web/properties/Configurations.java'>Configurations.java</a></b></td>
+																					<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																				</tr>
+																			</table>
+																		</blockquote>
+																	</details>
+																	<!-- pagecontext Submodule -->
+																	<details>
+																		<summary><b>pagecontext</b></summary>
+																		<blockquote>
+																			<div class='directory-path' style='padding: 8px 0; color: #666;'>
+																				<code><b>⦿ src.main.java.ru.lanit.at.utils.web.pagecontext</b></code>
+																			<table style='width: 100%; border-collapse: collapse;'>
+																			<thead>
+																				<tr style='background-color: #f8f9fa;'>
+																					<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+																					<th style='text-align: left; padding: 8px;'>Summary</th>
+																				</tr>
+																			</thead>
+																				<tr style='border-bottom: 1px solid #eee;'>
+																					<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/utils/web/pagecontext/WebPage.java'>WebPage.java</a></b></td>
+																					<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																				</tr>
+																				<tr style='border-bottom: 1px solid #eee;'>
+																					<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/utils/web/pagecontext/PageCache.java'>PageCache.java</a></b></td>
+																					<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																				</tr>
+																				<tr style='border-bottom: 1px solid #eee;'>
+																					<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/utils/web/pagecontext/Environment.java'>Environment.java</a></b></td>
+																					<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																				</tr>
+																				<tr style='border-bottom: 1px solid #eee;'>
+																					<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/utils/web/pagecontext/PageManager.java'>PageManager.java</a></b></td>
+																					<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																				</tr>
+																			</table>
+																		</blockquote>
+																	</details>
+																</blockquote>
+															</details>
+															<!-- allure Submodule -->
+															<details>
+																<summary><b>allure</b></summary>
+																<blockquote>
+																	<div class='directory-path' style='padding: 8px 0; color: #666;'>
+																		<code><b>⦿ src.main.java.ru.lanit.at.utils.allure</b></code>
+																	<table style='width: 100%; border-collapse: collapse;'>
+																	<thead>
+																		<tr style='background-color: #f8f9fa;'>
+																			<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+																			<th style='text-align: left; padding: 8px;'>Summary</th>
+																		</tr>
+																	</thead>
+																		<tr style='border-bottom: 1px solid #eee;'>
+																			<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/utils/allure/AllureLogger.java'>AllureLogger.java</a></b></td>
+																			<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																		</tr>
+																		<tr style='border-bottom: 1px solid #eee;'>
+																			<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/utils/allure/AllureHelper.java'>AllureHelper.java</a></b></td>
+																			<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																		</tr>
+																	</table>
+																</blockquote>
+															</details>
+														</blockquote>
+													</details>
+													<!-- hooks Submodule -->
+													<details>
+														<summary><b>hooks</b></summary>
+														<blockquote>
+															<div class='directory-path' style='padding: 8px 0; color: #666;'>
+																<code><b>⦿ src.main.java.ru.lanit.at.hooks</b></code>
+															<table style='width: 100%; border-collapse: collapse;'>
+															<thead>
+																<tr style='background-color: #f8f9fa;'>
+																	<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+																	<th style='text-align: left; padding: 8px;'>Summary</th>
+																</tr>
+															</thead>
+																<tr style='border-bottom: 1px solid #eee;'>
+																	<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/hooks/WebHooks.java'>WebHooks.java</a></b></td>
+																	<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																</tr>
+															</table>
+														</blockquote>
+													</details>
+													<!-- actions Submodule -->
+													<details>
+														<summary><b>actions</b></summary>
+														<blockquote>
+															<div class='directory-path' style='padding: 8px 0; color: #666;'>
+																<code><b>⦿ src.main.java.ru.lanit.at.actions</b></code>
+															<table style='width: 100%; border-collapse: collapse;'>
+															<thead>
+																<tr style='background-color: #f8f9fa;'>
+																	<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+																	<th style='text-align: left; padding: 8px;'>Summary</th>
+																</tr>
+															</thead>
+																<tr style='border-bottom: 1px solid #eee;'>
+																	<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/actions/WebActions.java'>WebActions.java</a></b></td>
+																	<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																</tr>
+																<tr style='border-bottom: 1px solid #eee;'>
+																	<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/actions/WebChecks.java'>WebChecks.java</a></b></td>
+																	<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																</tr>
+															</table>
+														</blockquote>
+													</details>
+													<!-- assertion Submodule -->
+													<details>
+														<summary><b>assertion</b></summary>
+														<blockquote>
+															<div class='directory-path' style='padding: 8px 0; color: #666;'>
+																<code><b>⦿ src.main.java.ru.lanit.at.assertion</b></code>
+															<table style='width: 100%; border-collapse: collapse;'>
+															<thead>
+																<tr style='background-color: #f8f9fa;'>
+																	<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+																	<th style='text-align: left; padding: 8px;'>Summary</th>
+																</tr>
+															</thead>
+																<tr style='border-bottom: 1px solid #eee;'>
+																	<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/assertion/ExtendedAssert.java'>ExtendedAssert.java</a></b></td>
+																	<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																</tr>
+																<tr style='border-bottom: 1px solid #eee;'>
+																	<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/assertion/AssertErrorType.java'>AssertErrorType.java</a></b></td>
+																	<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																</tr>
+																<tr style='border-bottom: 1px solid #eee;'>
+																	<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/assertion/AssertsManager.java'>AssertsManager.java</a></b></td>
+																	<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																</tr>
+															</table>
+														</blockquote>
+													</details>
+													<!-- pages Submodule -->
+													<details>
+														<summary><b>pages</b></summary>
+														<blockquote>
+															<div class='directory-path' style='padding: 8px 0; color: #666;'>
+																<code><b>⦿ src.main.java.ru.lanit.at.pages</b></code>
+															<table style='width: 100%; border-collapse: collapse;'>
+															<thead>
+																<tr style='background-color: #f8f9fa;'>
+																	<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+																	<th style='text-align: left; padding: 8px;'>Summary</th>
+																</tr>
+															</thead>
+																<tr style='border-bottom: 1px solid #eee;'>
+																	<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/pages/GooglePage.java'>GooglePage.java</a></b></td>
+																	<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																</tr>
+																<tr style='border-bottom: 1px solid #eee;'>
+																	<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/pages/GoogleResultPage.java'>GoogleResultPage.java</a></b></td>
+																	<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																</tr>
+															</table>
+														</blockquote>
+													</details>
+													<!-- api Submodule -->
+													<details>
+														<summary><b>api</b></summary>
+														<blockquote>
+															<div class='directory-path' style='padding: 8px 0; color: #666;'>
+																<code><b>⦿ src.main.java.ru.lanit.at.api</b></code>
+															<table style='width: 100%; border-collapse: collapse;'>
+															<thead>
+																<tr style='background-color: #f8f9fa;'>
+																	<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+																	<th style='text-align: left; padding: 8px;'>Summary</th>
+																</tr>
+															</thead>
+																<tr style='border-bottom: 1px solid #eee;'>
+																	<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/api/ApiRequest.java'>ApiRequest.java</a></b></td>
+																	<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																</tr>
+															</table>
+															<!-- listeners Submodule -->
+															<details>
+																<summary><b>listeners</b></summary>
+																<blockquote>
+																	<div class='directory-path' style='padding: 8px 0; color: #666;'>
+																		<code><b>⦿ src.main.java.ru.lanit.at.api.listeners</b></code>
+																	<table style='width: 100%; border-collapse: collapse;'>
+																	<thead>
+																		<tr style='background-color: #f8f9fa;'>
+																			<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+																			<th style='text-align: left; padding: 8px;'>Summary</th>
+																		</tr>
+																	</thead>
+																		<tr style='border-bottom: 1px solid #eee;'>
+																			<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/api/listeners/RestAssuredCustomLogger.java'>RestAssuredCustomLogger.java</a></b></td>
+																			<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																		</tr>
+																	</table>
+																</blockquote>
+															</details>
+															<!-- models Submodule -->
+															<details>
+																<summary><b>models</b></summary>
+																<blockquote>
+																	<div class='directory-path' style='padding: 8px 0; color: #666;'>
+																		<code><b>⦿ src.main.java.ru.lanit.at.api.models</b></code>
+																	<table style='width: 100%; border-collapse: collapse;'>
+																	<thead>
+																		<tr style='background-color: #f8f9fa;'>
+																			<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+																			<th style='text-align: left; padding: 8px;'>Summary</th>
+																		</tr>
+																	</thead>
+																		<tr style='border-bottom: 1px solid #eee;'>
+																			<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/api/models/RequestModel.java'>RequestModel.java</a></b></td>
+																			<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																		</tr>
+																	</table>
+																</blockquote>
+															</details>
+															<!-- properties Submodule -->
+															<details>
+																<summary><b>properties</b></summary>
+																<blockquote>
+																	<div class='directory-path' style='padding: 8px 0; color: #666;'>
+																		<code><b>⦿ src.main.java.ru.lanit.at.api.properties</b></code>
+																	<table style='width: 100%; border-collapse: collapse;'>
+																	<thead>
+																		<tr style='background-color: #f8f9fa;'>
+																			<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+																			<th style='text-align: left; padding: 8px;'>Summary</th>
+																		</tr>
+																	</thead>
+																		<tr style='border-bottom: 1px solid #eee;'>
+																			<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/api/properties/RestConfigurations.java'>RestConfigurations.java</a></b></td>
+																			<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																		</tr>
+																	</table>
+																</blockquote>
+															</details>
+														</blockquote>
+													</details>
+													<!-- aspects Submodule -->
+													<details>
+														<summary><b>aspects</b></summary>
+														<blockquote>
+															<div class='directory-path' style='padding: 8px 0; color: #666;'>
+																<code><b>⦿ src.main.java.ru.lanit.at.aspects</b></code>
+															<table style='width: 100%; border-collapse: collapse;'>
+															<thead>
+																<tr style='background-color: #f8f9fa;'>
+																	<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+																	<th style='text-align: left; padding: 8px;'>Summary</th>
+																</tr>
+															</thead>
+																<tr style='border-bottom: 1px solid #eee;'>
+																	<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/aspects/FragmentsAspect.java'>FragmentsAspect.java</a></b></td>
+																	<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																</tr>
+															</table>
+														</blockquote>
+													</details>
+													<!-- corecommonstep Submodule -->
+													<details>
+														<summary><b>corecommonstep</b></summary>
+														<blockquote>
+															<div class='directory-path' style='padding: 8px 0; color: #666;'>
+																<code><b>⦿ src.main.java.ru.lanit.at.corecommonstep</b></code>
+															<table style='width: 100%; border-collapse: collapse;'>
+															<thead>
+																<tr style='background-color: #f8f9fa;'>
+																	<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+																	<th style='text-align: left; padding: 8px;'>Summary</th>
+																</tr>
+															</thead>
+																<tr style='border-bottom: 1px solid #eee;'>
+																	<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/corecommonstep/CommonSteps.java'>CommonSteps.java</a></b></td>
+																	<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																</tr>
+															</table>
+															<!-- fragment Submodule -->
+															<details>
+																<summary><b>fragment</b></summary>
+																<blockquote>
+																	<div class='directory-path' style='padding: 8px 0; color: #666;'>
+																		<code><b>⦿ src.main.java.ru.lanit.at.corecommonstep.fragment</b></code>
+																	<table style='width: 100%; border-collapse: collapse;'>
+																	<thead>
+																		<tr style='background-color: #f8f9fa;'>
+																			<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+																			<th style='text-align: left; padding: 8px;'>Summary</th>
+																		</tr>
+																	</thead>
+																		<tr style='border-bottom: 1px solid #eee;'>
+																			<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/corecommonstep/fragment/FragmentReplacer.java'>FragmentReplacer.java</a></b></td>
+																			<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																		</tr>
+																		<tr style='border-bottom: 1px solid #eee;'>
+																			<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/corecommonstep/fragment/GherkinResource.java'>GherkinResource.java</a></b></td>
+																			<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																		</tr>
+																		<tr style='border-bottom: 1px solid #eee;'>
+																			<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/corecommonstep/fragment/GherkinSerializer.java'>GherkinSerializer.java</a></b></td>
+																			<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																		</tr>
+																		<tr style='border-bottom: 1px solid #eee;'>
+																			<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/corecommonstep/fragment/CustomGherkinMessagesDataTableArgument.java'>CustomGherkinMessagesDataTableArgument.java</a></b></td>
+																			<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																		</tr>
+																		<tr style='border-bottom: 1px solid #eee;'>
+																			<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/corecommonstep/fragment/CustomStep.java'>CustomStep.java</a></b></td>
+																			<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																		</tr>
+																		<tr style='border-bottom: 1px solid #eee;'>
+																			<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/corecommonstep/fragment/CustomGherkinMessagesDocStringArgument.java'>CustomGherkinMessagesDocStringArgument.java</a></b></td>
+																			<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																		</tr>
+																	</table>
+																</blockquote>
+															</details>
+														</blockquote>
+													</details>
+													<!-- steps Submodule -->
+													<details>
+														<summary><b>steps</b></summary>
+														<blockquote>
+															<div class='directory-path' style='padding: 8px 0; color: #666;'>
+																<code><b>⦿ src.main.java.ru.lanit.at.steps</b></code>
+															<table style='width: 100%; border-collapse: collapse;'>
+															<thead>
+																<tr style='background-color: #f8f9fa;'>
+																	<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+																	<th style='text-align: left; padding: 8px;'>Summary</th>
+																</tr>
+															</thead>
+																<tr style='border-bottom: 1px solid #eee;'>
+																	<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/steps/VariableSteps.java'>VariableSteps.java</a></b></td>
+																	<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																</tr>
+															</table>
+															<!-- api Submodule -->
+															<details>
+																<summary><b>api</b></summary>
+																<blockquote>
+																	<div class='directory-path' style='padding: 8px 0; color: #666;'>
+																		<code><b>⦿ src.main.java.ru.lanit.at.steps.api</b></code>
+																	<table style='width: 100%; border-collapse: collapse;'>
+																	<thead>
+																		<tr style='background-color: #f8f9fa;'>
+																			<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+																			<th style='text-align: left; padding: 8px;'>Summary</th>
+																		</tr>
+																	</thead>
+																		<tr style='border-bottom: 1px solid #eee;'>
+																			<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/steps/api/ApiSteps.java'>ApiSteps.java</a></b></td>
+																			<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																		</tr>
+																	</table>
+																	<!-- type_params Submodule -->
+																	<details>
+																		<summary><b>type_params</b></summary>
+																		<blockquote>
+																			<div class='directory-path' style='padding: 8px 0; color: #666;'>
+																				<code><b>⦿ src.main.java.ru.lanit.at.steps.api.type_params</b></code>
+																			<table style='width: 100%; border-collapse: collapse;'>
+																			<thead>
+																				<tr style='background-color: #f8f9fa;'>
+																					<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+																					<th style='text-align: left; padding: 8px;'>Summary</th>
+																				</tr>
+																			</thead>
+																				<tr style='border-bottom: 1px solid #eee;'>
+																					<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/steps/api/type_params/DataTableTypeContainer.java'>DataTableTypeContainer.java</a></b></td>
+																					<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																				</tr>
+																			</table>
+																		</blockquote>
+																	</details>
+																</blockquote>
+															</details>
+															<!-- web Submodule -->
+															<details>
+																<summary><b>web</b></summary>
+																<blockquote>
+																	<div class='directory-path' style='padding: 8px 0; color: #666;'>
+																		<code><b>⦿ src.main.java.ru.lanit.at.steps.web</b></code>
+																	<table style='width: 100%; border-collapse: collapse;'>
+																	<thead>
+																		<tr style='background-color: #f8f9fa;'>
+																			<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+																			<th style='text-align: left; padding: 8px;'>Summary</th>
+																		</tr>
+																	</thead>
+																		<tr style='border-bottom: 1px solid #eee;'>
+																			<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/steps/web/WindowWebSteps.java'>WindowWebSteps.java</a></b></td>
+																			<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																		</tr>
+																		<tr style='border-bottom: 1px solid #eee;'>
+																			<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/steps/web/WebCheckWebSteps.java'>WebCheckWebSteps.java</a></b></td>
+																			<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																		</tr>
+																		<tr style='border-bottom: 1px solid #eee;'>
+																			<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/steps/web/AbstractWebSteps.java'>AbstractWebSteps.java</a></b></td>
+																			<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																		</tr>
+																		<tr style='border-bottom: 1px solid #eee;'>
+																			<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/steps/web/WebActionWebSteps.java'>WebActionWebSteps.java</a></b></td>
+																			<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																		</tr>
+																		<tr style='border-bottom: 1px solid #eee;'>
+																			<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/steps/web/DebugWebSteps.java'>DebugWebSteps.java</a></b></td>
+																			<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																		</tr>
+																	</table>
+																	<!-- pages Submodule -->
+																	<details>
+																		<summary><b>pages</b></summary>
+																		<blockquote>
+																			<div class='directory-path' style='padding: 8px 0; color: #666;'>
+																				<code><b>⦿ src.main.java.ru.lanit.at.steps.web.pages</b></code>
+																			<table style='width: 100%; border-collapse: collapse;'>
+																			<thead>
+																				<tr style='background-color: #f8f9fa;'>
+																					<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+																					<th style='text-align: left; padding: 8px;'>Summary</th>
+																				</tr>
+																			</thead>
+																				<tr style='border-bottom: 1px solid #eee;'>
+																					<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/java/ru/lanit/at/steps/web/pages/GooglePageWebSteps.java'>GooglePageWebSteps.java</a></b></td>
+																					<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+																				</tr>
+																			</table>
+																		</blockquote>
+																	</details>
+																</blockquote>
+															</details>
+														</blockquote>
+													</details>
+												</blockquote>
+											</details>
+										</blockquote>
+									</details>
+								</blockquote>
+							</details>
+						</blockquote>
+					</details>
+					<!-- resources Submodule -->
+					<details>
+						<summary><b>resources</b></summary>
+						<blockquote>
+							<div class='directory-path' style='padding: 8px 0; color: #666;'>
+								<code><b>⦿ src.main.resources</b></code>
+							<!-- META-INF Submodule -->
+							<details>
+								<summary><b>META-INF</b></summary>
+								<blockquote>
+									<div class='directory-path' style='padding: 8px 0; color: #666;'>
+										<code><b>⦿ src.main.resources.META-INF</b></code>
+									<table style='width: 100%; border-collapse: collapse;'>
+									<thead>
+										<tr style='background-color: #f8f9fa;'>
+											<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+											<th style='text-align: left; padding: 8px;'>Summary</th>
+										</tr>
+									</thead>
+										<tr style='border-bottom: 1px solid #eee;'>
+											<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/resources/META-INF/aop.xml'>aop.xml</a></b></td>
+											<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+										</tr>
+									</table>
+									<!-- services Submodule -->
+									<details>
+										<summary><b>services</b></summary>
+										<blockquote>
+											<div class='directory-path' style='padding: 8px 0; color: #666;'>
+												<code><b>⦿ src.main.resources.META-INF.services</b></code>
+											<table style='width: 100%; border-collapse: collapse;'>
+											<thead>
+												<tr style='background-color: #f8f9fa;'>
+													<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+													<th style='text-align: left; padding: 8px;'>Summary</th>
+												</tr>
+											</thead>
+												<tr style='border-bottom: 1px solid #eee;'>
+													<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/resources/META-INF/services/io.qameta.allure.listener.TestLifecycleListener'>io.qameta.allure.listener.TestLifecycleListener</a></b></td>
+													<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+												</tr>
+												<tr style='border-bottom: 1px solid #eee;'>
+													<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/resources/META-INF/services/io.qameta.allure.listener.StepLifecycleListener'>io.qameta.allure.listener.StepLifecycleListener</a></b></td>
+													<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+												</tr>
+											</table>
+										</blockquote>
+									</details>
+									<!-- defaultservices Submodule -->
+									<details>
+										<summary><b>defaultservices</b></summary>
+										<blockquote>
+											<div class='directory-path' style='padding: 8px 0; color: #666;'>
+												<code><b>⦿ src.main.resources.META-INF.defaultservices</b></code>
+											<table style='width: 100%; border-collapse: collapse;'>
+											<thead>
+												<tr style='background-color: #f8f9fa;'>
+													<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+													<th style='text-align: left; padding: 8px;'>Summary</th>
+												</tr>
+											</thead>
+												<tr style='border-bottom: 1px solid #eee;'>
+													<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/resources/META-INF/defaultservices/com.codeborne.selenide.impl.PageObjectFactory'>com.codeborne.selenide.impl.PageObjectFactory</a></b></td>
+													<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+												</tr>
+												<tr style='border-bottom: 1px solid #eee;'>
+													<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/main/resources/META-INF/defaultservices/com.codeborne.selenide.commands.Commands'>com.codeborne.selenide.commands.Commands</a></b></td>
+													<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+												</tr>
+											</table>
+										</blockquote>
+									</details>
+								</blockquote>
+							</details>
+						</blockquote>
+					</details>
+				</blockquote>
+			</details>
+			<!-- test Submodule -->
+			<details>
+				<summary><b>test</b></summary>
+				<blockquote>
+					<div class='directory-path' style='padding: 8px 0; color: #666;'>
+						<code><b>⦿ src.test</b></code>
+					<!-- java Submodule -->
+					<details>
+						<summary><b>java</b></summary>
+						<blockquote>
+							<div class='directory-path' style='padding: 8px 0; color: #666;'>
+								<code><b>⦿ src.test.java</b></code>
+							<table style='width: 100%; border-collapse: collapse;'>
+							<thead>
+								<tr style='background-color: #f8f9fa;'>
+									<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+									<th style='text-align: left; padding: 8px;'>Summary</th>
+								</tr>
+							</thead>
+								<tr style='border-bottom: 1px solid #eee;'>
+									<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/test/java/Runner.java'>Runner.java</a></b></td>
+									<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+								</tr>
+							</table>
+						</blockquote>
+					</details>
+					<!-- resources Submodule -->
+					<details>
+						<summary><b>resources</b></summary>
+						<blockquote>
+							<div class='directory-path' style='padding: 8px 0; color: #666;'>
+								<code><b>⦿ src.test.resources</b></code>
+							<table style='width: 100%; border-collapse: collapse;'>
+							<thead>
+								<tr style='background-color: #f8f9fa;'>
+									<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+									<th style='text-align: left; padding: 8px;'>Summary</th>
+								</tr>
+							</thead>
+								<tr style='border-bottom: 1px solid #eee;'>
+									<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/test/resources/suite.xml'>suite.xml</a></b></td>
+									<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+								</tr>
+							</table>
+							<!-- features Submodule -->
+							<details>
+								<summary><b>features</b></summary>
+								<blockquote>
+									<div class='directory-path' style='padding: 8px 0; color: #666;'>
+										<code><b>⦿ src.test.resources.features</b></code>
+									<!-- api Submodule -->
+									<details>
+										<summary><b>api</b></summary>
+										<blockquote>
+											<div class='directory-path' style='padding: 8px 0; color: #666;'>
+												<code><b>⦿ src.test.resources.features.api</b></code>
+											<table style='width: 100%; border-collapse: collapse;'>
+											<thead>
+												<tr style='background-color: #f8f9fa;'>
+													<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+													<th style='text-align: left; padding: 8px;'>Summary</th>
+												</tr>
+											</thead>
+												<tr style='border-bottom: 1px solid #eee;'>
+													<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/test/resources/features/api/Books.feature'>Books.feature</a></b></td>
+													<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+												</tr>
+												<tr style='border-bottom: 1px solid #eee;'>
+													<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/test/resources/features/api/Github.feature'>Github.feature</a></b></td>
+													<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+												</tr>
+												<tr style='border-bottom: 1px solid #eee;'>
+													<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/test/resources/features/api/PetStore.feature'>PetStore.feature</a></b></td>
+													<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+												</tr>
+											</table>
+										</blockquote>
+									</details>
+									<!-- web Submodule -->
+									<details>
+										<summary><b>web</b></summary>
+										<blockquote>
+											<div class='directory-path' style='padding: 8px 0; color: #666;'>
+												<code><b>⦿ src.test.resources.features.web</b></code>
+											<table style='width: 100%; border-collapse: collapse;'>
+											<thead>
+												<tr style='background-color: #f8f9fa;'>
+													<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+													<th style='text-align: left; padding: 8px;'>Summary</th>
+												</tr>
+											</thead>
+												<tr style='border-bottom: 1px solid #eee;'>
+													<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/test/resources/features/web/Example.feature'>Example.feature</a></b></td>
+													<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+												</tr>
+												<tr style='border-bottom: 1px solid #eee;'>
+													<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/test/resources/features/web/FragmentExample.feature'>FragmentExample.feature</a></b></td>
+													<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+												</tr>
+											</table>
+										</blockquote>
+									</details>
+								</blockquote>
+							</details>
+							<!-- json Submodule -->
+							<details>
+								<summary><b>json</b></summary>
+								<blockquote>
+									<div class='directory-path' style='padding: 8px 0; color: #666;'>
+										<code><b>⦿ src.test.resources.json</b></code>
+									<table style='width: 100%; border-collapse: collapse;'>
+									<thead>
+										<tr style='background-color: #f8f9fa;'>
+											<th style='width: 30%; text-align: left; padding: 8px;'>File Name</th>
+											<th style='text-align: left; padding: 8px;'>Summary</th>
+										</tr>
+									</thead>
+										<tr style='border-bottom: 1px solid #eee;'>
+											<td style='padding: 8px;'><b><a href='/tmp/tmpbft6k9q9/blob/master/src/test/resources/json/createUser.json'>createUser.json</a></b></td>
+											<td style='padding: 8px;'>Code>❯ REPLACE-ME</code></td>
+										</tr>
+									</table>
+								</blockquote>
+							</details>
+						</blockquote>
+					</details>
+				</blockquote>
+			</details>
+		</blockquote>
+	</details>
+</details>
+
+---
+
+## 🔵 Getting Started
+
+### Необходимые условия (Prerequisites)
+
+Для работы с этим проектом необходимы следующие зависимости:
+
+- **Programming Language:** Java
+- **Менеджер пакетов (Package Manager):** Maven
+
+### Установка (Installation)
+
+Соберите tmpbft6k9q9 из исходников и установите зависимости:
+
+1. **Клонируйте репозиторий (Clone the repository):**
+
+    ```sh
+    ❯ git clone ../tmpbft6k9q9
+    ```
+
+2. **Перейдите в директорию проекта (Navigate to the project directory):**
+
+    ```sh
+    ❯ cd tmpbft6k9q9
+    ```
+
+3. **Установите зависимости (Install the dependencies):**
+
+<!-- SHIELDS BADGE CURRENTLY DISABLED -->
+	<!-- [![maven][maven-shield]][maven-link] -->
+	<!-- REFERENCE LINKS -->
+	<!-- [maven-shield]: https://img.shields.io/badge/Maven-C71A36.svg?style={badge_style}&logo=apache-maven&logoColor=white -->
+	<!-- [maven-link]: https://maven.apache.org/ -->
+
+	**Using [maven](https://maven.apache.org/):**
+
+	```sh
+	❯ mvn install
+	```
+
+### Использование (Usage)
+
+Run the project with:
+
+**Using [maven](https://maven.apache.org/):**
+```sh
+mvn exec:java
 ```
-Так же с помощью одноименных переменных окружения можно переопределить данные настройки<br>
-Драйвера скачиваются с помощью **WebDriverManager**, учитывайте это если находитесь в закрытом контуре
 
-## Как начать писать API тесты
-### Принцип написания тестов похож на подход создания и отправки запроса в Postman
-*Шаг 1. Конфигурируем запрос с помощью шага*
-```gherkin
-* создать запрос  
-  | method | path | body | url |
+### Тестирование (Testing)
+
+Tmpbft6k9q9 uses the {__test_framework__} test framework. Run the test suite with:
+
+**Using [maven](https://maven.apache.org/):**
+```sh
+mvn test
 ```
-Если какой то из столбцов не указан в данном шаге, то он не учитывается в запросе
-Например:
-```gherkin
-* создать запрос  
-  | method | path  | body            |  
-  | POST   | /user | createUser.json |
-ИЛИ
-* создать запрос  
-  | method | path  |      body        |  
-  | POST   | /user | {<тело запроса>} |
-ИЛИ
-* создать запрос  
-  | method |                  url                           |   
-  | GET    | https://petstore.swagger.io/v2/user/<username> |
-```
-* Можно указать ***basePath*** через одноименную системную переменную или в файле конфигурации ***configuration.properties***. Тогда вместо столбца url можно указывать просто path. И наоборот, если указать столбец url с полным url хоста и path то basePath не учитывается, даже если указан с системных переменных.
-* Тело запроса - в качестве тела можно передать в таблицу, как просто текст, так и название файла ***json***, которое будет лежать по пути ***autotest-rest/src/test/resources/json***
 
-*Шаг 2. Добавление Headers и Query*
-```gherkin
-* добавить header  
-  | Content-Type | application/json |
-* добавить query параметры  
-  | city | Moscow |
-```
-*Шаг 3. Отправка запроса*
-```gherkin
-* отправить запрос
-```
-*Шаг 4. Проверка ответа*
-```gherkin
-* статус код 200
-```
-Если необходимо проверить тело ответа, то данные можно вытащить с помощью jsonpath. Значение сохранится в переменную из столбца 1<br/>
-```gherkin
-* извлечь данные  
-  | user_id | $.message |
-```
-Проверить извлеченные данные можно с помощью шага:
-```gherkin
-* сравнить значения  
-| ${user_id} | != | null |
-ИЛИ
-| ${user_id} | == | 1234567890 |
-ИЛИ
-| ${user_id} | > | 0 |
-ИЛИ
-| ${user_id} | < | 100 |
-ИЛИ
-| ${user_id} | содержит | qwerty123 |
-```
-### Иная информация.
-С помощью следующего шага можно сгенерить переменные для последующего использования в тесте
-```gherkin
-* сгенерировать переменные
-   | id         | 0                 |
-   | username   | EEEEEEEE          |
-   | firstName  | EEEEEEEE          |
-   | lastName   | EEEEEEEE          |
-   | email      | EEEEEEE@EEEDDD.EE |
-   | password   | DDDEEEDDDEEE      |
-```
-**R** - случайная русская буква<br/>
-**E** - случайная английская буква<br/>
-**D** - случайное число<br/>
-Другие символы в строке игнорируются и остаются неизменяемыми
-Сгенерированные значения хранятся в контексте теста. Их можно подставлять в запросы, тела запросов. Достать их можно используя синтаксис ***${username}***<br/>
+---
 
-### Запуск тестов через консоль
+## 🌟 Roadmap
 
-```java 
-mvn clean test  -Ddataproviderthreadcount=4  -Dscreen_after_step=false -Dtags="@authentication"
- ``` 
-* ***-Ddataproviderthreadcount=4*** - кол-во поток выполнения, значение по умолчанию 1 поток (Изменение дефолтного кол-ва поток производится в файле src\test\resources\suite.xml)
+- [X] **`Task 1`**: <strike>Реализована первая функциональность.</strike>
+- [ ] **`Task 2`**: Реализация второй функциональности.
+- [ ] **`Task 3`**: Реализация третьей функциональности.
 
-* ***-Dscreen_after_step=false***  - Автоматическое снятие скриншотов после каждого шага. Дефолтное значение =false (Изменение дефолтного значения производится в файле src\test\resources\config\configuration.properties)
+---
 
-* ***-Dtags="@authentication"***  - Выбор тестов с определенным тегом. Дефолтное значение отсутствует, т.е. если в запуске не указывать данный параметр то, будет запущены все фичи файлы.
+## 🤝 Contributing
 
->Тажке в командную строку можно передать любой параметр из файлов *.properties
->Для добавление нового параметра, его нужно будет прописать в соответствующем .properties  файле и добавить соответствущий полю getter в java классе.    
+- **💬 [Присоединяйтесь к обсуждениям](https://LOCAL/tmp/tmpbft6k9q9/discussions)**: Делитесь своими идеями, оставляйте отзывы или задавайте вопросы.
+- **🐛 [Сообщайте об ошибках](https://LOCAL/tmp/tmpbft6k9q9/issues)**: Отправляйте найденные баги или предложения по функционалу для проекта `tmpbft6k9q9`.
+- **💡 [Отправляйте Pull Requests](https://LOCAL/tmp/tmpbft6k9q9/blob/main/CONTRIBUTING.md)**: Просматривайте открытые PR и создавайте свои.
 
-#### Для запуска с дефолтными параметрами используется команда. 
-```java 
-mvn clean test 
- ```
+<details closed>
+<summary>Правила участия (Contributing Guidelines)</summary>
+
+1. **Fork the Repository**: Сначала создайте fork репозитория проекта в вашем аккаунте на LOCAL.
+2. **Clone Locally**: Клонируйте fork на свой локальный компьютер с помощью git.
+   ```sh
+   git clone /tmp/tmpbft6k9q9
+   ```
+3. **Create a New Branch**: Всегда создавайте новую ветку с понятным именем.
+
+   ```sh
+   git checkout -b new-feature-x
+   ```
+4. **Make Your Changes**: Вносите и тестируйте изменения локально.
+5. **Commit Your Changes**: Зафиксируйте изменения с понятным сообщением.
+
+   ```sh
+   git commit -m 'Implemented new feature x.'
+   ```
+6. **Push to LOCAL**: Запушьте изменения в ваш fork.
+
+   ```sh
+   git push origin new-feature-x
+   ```
+7. **Submit a Pull Request**: Создайте PR в оригинальный репозиторий. Подробно опишите изменения и мотивацию.
+8. **Review**: После одобрения PR будет влит в основную ветку. Спасибо за вклад!
+
+</details>
+
+<details closed>
+<summary>График контрибьюторов (Contributor Graph)</summary>
+<br>
+<p align="left">
+   <a href="https://LOCAL{/tmp/tmpbft6k9q9/}graphs/contributors">
+      <img src="https://contrib.rocks/image?repo=tmp/tmpbft6k9q9">
+   </a>
+</p>
+</details>
+
+---
+
+## 📜 License
+
+Tmpbft6k9q9 защищён лицензией [LICENSE](https://choosealicense.com/licenses). Подробнее смотрите в файле [LICENSE](https://choosealicense.com/licenses/).
+
+---
+
+## ✨ Acknowledgments
+
+* Благодарности `contributors`, `inspiration`, `references` и т.д.
+
+<div align="right">
+
+[![][back-to-top]](#top)
+
+</div>
 
 
-Так же запустить тесты можно через плагин Cucumber (предварительно установив его в Idea), для этого необходимо открыть любой feature-файл, и кликнуть по зеленой стрелке рядом со стройкой **Функционал** или **Сценарий**<br/>
-![feature](images/run-feature.png)
+[back-to-top]: https://img.shields.io/badge/-BACK_TO_TOP-151515?style=flat-square
 
-### Генерация отчета
-По итогу прогонов можно сгенерить _Allure отчет_, для этого необходимо в Intellij Idea кликнуть на строку **Maven** в правом верхнем углу IDE и следовать инструкции по пунктам ниже:<br/>
-В **п.1** необходимо выбрать тот модуль, в котором запускались тесты.<br/>
-![allure](images/allure.png)<br/>
-**По итогу сформируется Html страница с отчетом.**<br/>
-![allure-report](images/allure_report.png)<br/>
-**В отчете можно провалиться в каждый шаг и посмотреть информацию по нему**<br/>
-![allure-step](images/allure_report_steps.png)<br/>
 
-где 
-* Зеленым цветом отмечены - успешно прошедшие тесты
-* Желтым цветом отмечены - тесты в которых есть неблокирующие дефекты
-* Серым цветом отмечены - тесты который были пропущены 
-* Красным цветом отмечены - тесты с блокирующим дефектом
-
-**Шаги с неблокирующими дефекты** помечаются в отчете желтым цветом. По окончании теста отображается информация о всех подобных дефектах.  
+---
