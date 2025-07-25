@@ -17,38 +17,46 @@ import java.util.stream.Collectors;
 public class FragmentsAspect {
 
     /**
-     * замена фрагментов и данных в фиче
+     * Заменяет фрагменты и данные в списке фич.
      *
      * @param features  список фич
-     * @param assertion assert
-     * @return список фич
-     * @throws IOException
-     * @throws IllegalAccessException
+     * @param assertion объект для проверки утверждений
+     * @return обновленный список фич
+     * @throws IOException при ошибках ввода-вывода
+     * @throws IllegalAccessException при попытке доступа к недоступным членам
      */
     public static List<Feature> replaceSteps(List<Feature> features, Assertion assertion) throws IOException, IllegalAccessException {
+        // Фильтруем фичи, оставляя только те, у которых есть источник
         features = features.stream()
                 .filter(cucumberFeature -> cucumberFeature.getSource() != null)
                 .collect(Collectors.toList());
 
+        // Создаем экземпляр FragmentReplacer для замены фрагментов
         FragmentReplacer fragmentReplacer = new FragmentReplacer(features, assertion);
-        fragmentReplacer.replace();
+        fragmentReplacer.replace(); // Выполняем замену фрагментов
+
+        // Сериализуем обновленные фичи
         features = new GherkinSerializer().reserializeFeatures(features, assertion);
-        return features;
+        return features; // Возвращаем обновленный список фич
     }
 
+    /**
+     * Определяет точку среза для получения фич из Cucumber.
+     */
     @Pointcut("execution(* io.cucumber.core.runtime.FeaturePathFeatureSupplier.get(..))")
     public void cucumberFeatures() {
     }
 
     /**
-     * тут используется строгий assert
+     * Оборачивает выполнение метода, заменяя шаги в фичах с использованием строгого утверждения.
      *
-     * @param joinPoint
-     * @return
-     * @throws Throwable
+     * @param joinPoint точка соединения, представляющая выполнение метода
+     * @return результат выполнения метода после замены шагов
+     * @throws Throwable при возникновении ошибок во время выполнения метода
      */
     @Around("cucumberFeatures()")
     public Object replaceSteps(ProceedingJoinPoint joinPoint) throws Throwable {
+        // Вызываем метод replaceSteps с результатом выполнения joinPoint и новым объектом Assertion
         return replaceSteps((List<Feature>) joinPoint.proceed(), new Assertion());
     }
 }
