@@ -35,7 +35,9 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-
+/**
+ * Класс для замены фрагментов в сценариях.
+ */
 public class FragmentReplacer {
 
     public static final String NOT_FOUND_VARS_FOR_DYNAMIC_FRAGMENTS = "Следующие переменные не были переданы в динамический фрагмент из сценария '%s' для шага '%s': %s\n";
@@ -50,11 +52,18 @@ public class FragmentReplacer {
     private static final String REGEX_VALUE = "<%s>";
     private static final String REGEX_EXAMPLE = "<(.*)>";
 
-    private List<Feature> features;
-    private Map<Pickle, String> scenarioLanguageMap;
-    private MutableValueGraph<Object, String> fragmentsGraph;
-    private Assertion assertion;
+    private List<Feature> features; // Список фич
+    private Map<Pickle, String> scenarioLanguageMap; // Словарь языков сценариев
+    private MutableValueGraph<Object, String> fragmentsGraph; // Граф фрагментов
+    private Assertion assertion; // Объект для проверки утверждений
 
+    /**
+     * Конструктор класса FragmentReplacer.
+     *
+     * @param features  список фич для обработки
+     * @param assertion объект для проверки утверждений
+     * @throws IOException если возникла ошибка при чтении файлов
+     */
     public FragmentReplacer(List<Feature> features, Assertion assertion) throws IOException {
         this.assertion = assertion;
         this.features = cacheFragmentsToFeatures(features);
@@ -63,6 +72,13 @@ public class FragmentReplacer {
         this.fragmentsGraph = cacheFragmentsAsGraph(this.features, fragmentsMap, this.scenarioLanguageMap);
     }
 
+    /**
+     * Проверяет, соответствует ли предложение заданному регулярному выражению.
+     *
+     * @param sentence строка для проверки
+     * @param regex    регулярное выражение
+     * @return true, если совпадение найдено, иначе false
+     */
     public static Boolean getMatch(String sentence, String regex) {
         if (sentence != null && regex != null) {
             Pattern pattern = Pattern.compile(regex);
@@ -72,6 +88,14 @@ public class FragmentReplacer {
         return null;
     }
 
+    /**
+     * Получает значение совпадения по номеру группы.
+     *
+     * @param sentence    строка для проверки
+     * @param regex       регулярное выражение
+     * @param groupNumber номер группы
+     * @return значение совпадения или null, если не найдено
+     */
     public static String getMatchValueByGroupNumber(String sentence, String regex, int groupNumber) {
         if (sentence != null && regex != null) {
             sentence = sentence.trim();
@@ -84,6 +108,11 @@ public class FragmentReplacer {
         return null;
     }
 
+    /**
+     * Заменяет фрагменты в сценариях.
+     *
+     * @throws IllegalAccessException если возникла ошибка доступа к полям
+     */
     public void replace() throws IllegalAccessException {
         while (!fragmentsGraph.edges().isEmpty()) {
             int fragmentsGraphSize = fragmentsGraph.edges().size();
@@ -105,10 +134,10 @@ public class FragmentReplacer {
     }
 
     /**
-     * загрузка фича файлов из папки с фрагментами
+     * Загружает фича файлы из папки с фрагментами.
      *
      * @return лист Feature файлов
-     * @throws IOException
+     * @throws IOException если возникла ошибка при чтении файлов
      */
     private List<Feature> cacheFragmentsToFeatures(List<Feature> features) throws IOException {
         List<FeatureWithLines> featurePaths = new ArrayList();
@@ -138,6 +167,12 @@ public class FragmentReplacer {
         return Stream.concat(features.stream(), loadedFeaturesList.stream()).collect(Collectors.toList());
     }
 
+    /**
+     * Кэширует языки сценариев из фич.
+     *
+     * @param features список фич
+     * @return словарь сценариев и их языков
+     */
     private Map<Pickle, String> cacheScenarioLanguage(List<Feature> features) {
         Map<Pickle, String> scenarioLanguageMap = new HashMap<>();
         for (Feature feature : features) {
@@ -149,6 +184,12 @@ public class FragmentReplacer {
         return scenarioLanguageMap;
     }
 
+    /**
+     * Кэширует фрагменты как карту.
+     *
+     * @param features список фич
+     * @return карта фрагментов
+     */
     private Map<String, Pickle> cacheFragmentsAsMap(List<Feature> features) {
         Map<String, Pickle> fragments = new HashMap<>();
 
@@ -181,6 +222,14 @@ public class FragmentReplacer {
         return fragments;
     }
 
+    /**
+     * Кэширует фрагменты как граф.
+     *
+     * @param features         список фич
+     * @param fragmentsMap     карта фрагментов
+     * @param scenarioLanguageMap карта языков сценариев
+     * @return граф фрагментов
+     */
     private MutableValueGraph<Object, String> cacheFragmentsAsGraph(List<Feature> features,
                                                                     Map<String, Pickle> fragmentsMap,
                                                                     Map<Pickle, String> scenarioLanguageMap) {
@@ -197,6 +246,14 @@ public class FragmentReplacer {
         return graph;
     }
 
+    /**
+     * Добавляет узел в граф фрагментов.
+     *
+     * @param graph            граф фрагментов
+     * @param scenario         сценарий
+     * @param fragmentsMap     карта фрагментов
+     * @param scenarioLanguageMap карта языков сценариев
+     */
     private void addGraphNode(MutableValueGraph graph,
                               Pickle scenario,
                               Map<String, Pickle> fragmentsMap,
@@ -231,15 +288,33 @@ public class FragmentReplacer {
         }
     }
 
+    /**
+     * Проверяет, содержит ли список тегов тег фрагмента.
+     *
+     * @param tags список тегов
+     * @return true, если тег фрагмента найден, иначе false
+     */
     private boolean isFragmentTagContains(List<String> tags) {
         return tags.stream().anyMatch(tag -> tag.equals(FRAGMENT_TAG));
     }
 
+    /**
+     * Проверяет, является ли Pickle сценарием.
+     *
+     * @param pickle объект Pickle
+     * @return true, если это сценарий, иначе false
+     */
     private boolean isScenario(Pickle pickle) {
         List<String> tags = pickle.getTags();
         return tags.stream().noneMatch(tag -> tag.equals(FRAGMENT_TAG));
     }
 
+    /**
+     * Проверяет, является ли узел терминальным.
+     *
+     * @param node узел
+     * @return true, если узел терминальный, иначе false
+     */
     private boolean isTerminal(Object node) {
         for (EndpointPair edge : fragmentsGraph.edges()) {
             if (edge.nodeU().equals(node)) {
@@ -250,6 +325,13 @@ public class FragmentReplacer {
         return true;
     }
 
+    /**
+     * Заменяет фрагмент в сценарии.
+     *
+     * @param scenario сценарий
+     * @param fragment фрагмент
+     * @throws IllegalAccessException если возникла ошибка доступа к полям
+     */
     private void replaceFragmentInScenario(Pickle scenario, Pickle fragment) throws IllegalAccessException {
         List<Step> replacementSteps = new ArrayList<>();
 
@@ -268,10 +350,11 @@ public class FragmentReplacer {
     }
 
     /**
-     * Генерирует шаг-заглушки, который в аллюр отчете подменяется на спойлер
-     * @param step  -   шаг "вызвать фрагмент"
-     * @param fragment  -   сценарий-фрагмент
-     * @return  -   шаг ФРАГМЕНТ "название фрагмента"
+     * Генерирует шаг-заглушки, который в аллюр отчете подменяется на спойлер.
+     *
+     * @param step    шаг "вызвать фрагмент"
+     * @param fragment сценарий-фрагмент
+     * @return шаг ФРАГМЕНТ "название фрагмента"
      */
     private Step getMockStep(Step step, Pickle fragment) {
         IGherkinDialectProvider dialectProvider = new GherkinDialectProvider();
@@ -288,10 +371,25 @@ public class FragmentReplacer {
                 step.getKeyword());
     }
 
+    /**
+     * Получает имя фрагмента из шага.
+     *
+     * @param step шаг
+     * @return имя фрагмента или null, если не найдено
+     */
     private String getFragmentName(Step step) {
         return getMatchValueByGroupNumber(step.getText(), REGEX_FRAGMENT, 1);
     }
 
+    /**
+     * Заменяет шаги сценария на шаги фрагмента.
+     *
+     * @param scenarioStep     шаг сценария
+     * @param fragmentsSteps   шаги фрагмента
+     * @param language         язык фрагмента
+     * @param scenario         сценарий
+     * @return список замененных шагов
+     */
     private List<Step> replaceSteps(Step scenarioStep, List<Step> fragmentsSteps, String language, Pickle scenario) {
         DataTableArgument argument = (DataTableArgument) scenarioStep.getArgument();
         List<Step> replacementSteps = new ArrayList<>();
@@ -374,6 +472,12 @@ public class FragmentReplacer {
         }
     }
 
+    /**
+     * Проверяет аргументы в таблице.
+     *
+     * @param lines   строки таблицы
+     * @param scenario сценарий
+     */
     private void checkArguments(List<List<String>> lines, Pickle scenario) {
         lines.forEach(line ->
                 assertion.assertEquals(
@@ -388,6 +492,13 @@ public class FragmentReplacer {
         );
     }
 
+    /**
+     * Проверяет переменные для динамических фрагментов.
+     *
+     * @param value         значение для проверки
+     * @param scenario      сценарий
+     * @param fragmentStep  шаг фрагмента
+     */
     private void checkVarsForDynamicFragments(String value, Pickle scenario, Step fragmentStep) {
         if (getMatch(value, REGEX_EXAMPLE)) {
             assertion.fail(
@@ -399,7 +510,7 @@ public class FragmentReplacer {
     }
 
     /**
-     * метод для составления полного пути до директории или файла
+     * Метод для составления полного пути до директории или файла.
      *
      * @param packages массив наименований папок или файла (в конце)
      * @return полный путь до директории или файла
