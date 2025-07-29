@@ -21,17 +21,23 @@ import java.util.List;
 import static ru.lanit.at.assertion.AssertErrorType.CRITICAL_ASSERT;
 import static ru.lanit.at.assertion.AssertErrorType.SOFT_ASSERT;
 
-//import ru.lanit.at.utils.web.properties.Configurations;
-
+// Класс для логирования шагов тестов в Allure
 public class AllureLogger implements StepLifecycleListener, TestLifecycleListener {
+    // Логгер для записи информации
     private final static Logger LOGGER = LoggerFactory.getLogger(AllureLogger.class);
 
+    // Конфигурации для логирования
     private final Configurations conf = ConfigFactory.create(Configurations.class, System.getProperties(),
             System.getenv());
 
+    /**
+     * Метод, вызываемый перед остановкой шага.
+     * @param result - результат шага, который будет остановлен
+     */
     @Override
     public void beforeStepStop(StepResult result) {
         boolean screenAfterStep = conf.screenAfterStep();
+        // Если нужно делать скриншот и шаг не пропущен
         if (screenAfterStep && !result.getStatus().equals(Status.SKIPPED)) {
             Allure.addAttachment(result.getName(),
                     new ByteArrayInputStream(((TakesScreenshot)
@@ -40,22 +46,33 @@ public class AllureLogger implements StepLifecycleListener, TestLifecycleListene
         }
     }
 
+    /**
+     * Метод, вызываемый после остановки шага.
+     * @param result - результат шага, который только что остановился
+     */
     @Override
     public void afterStepStop(StepResult result) {
+        // Если шаг не пропущен
         if (!result.getStatus().equals(Status.SKIPPED)) {
+            // Проверяем, есть ли внутренние сломанные шаги
             if (isHasInnerBrokenStep(result)) {
                 LOGGER.info("Устанавливаем для шага: '" + result.getName() + "', статус=BROKEN");
                 result.setStatus(Status.BROKEN);
             }
         }
 
-
+        // Если описание шага содержит информацию о мягком или критическом утверждении
         if (result.getDescription() != null && (result.getDescription().contains(SOFT_ASSERT.getName()) || result.getDescription().contains(CRITICAL_ASSERT.getName()))) {
             LOGGER.info("Устанавливаем для шага: '" + result.getName() + "', статус=BROKEN");
             result.setStatus(Status.BROKEN);
         }
     }
 
+    /**
+     * Проверяет, есть ли у шага внутренние сломанные шаги.
+     * @param result - результат шага, который нужно проверить
+     * @return true, если есть внутренние сломанные шаги, иначе false
+     */
     private boolean isHasInnerBrokenStep(StepResult result) {
         for (StepResult r : result.getSteps()) {
             if (r.getStatus().equals(Status.BROKEN)) {
@@ -66,8 +83,8 @@ public class AllureLogger implements StepLifecycleListener, TestLifecycleListene
     }
 
     /**
-     * Ищет шаги-заглушки ФРАГМЕНТ "название фрагмента" и прячет шаги фрагмента под спойлер
-     * @param testResult    -   результаты тестов
+     * Метод, вызываемый перед записью теста.
+     * @param testResult - результаты тестов, которые будут записаны
      */
     @Override
     public void beforeTestWrite(TestResult testResult) {
@@ -77,22 +94,24 @@ public class AllureLogger implements StepLifecycleListener, TestLifecycleListene
     }
 
     /**
-     * Метод прячет все шаги фрагмента под спойлер
-     * @param originSteps   -   оригинальный набор шагов для отчета
-     * @return  -   переопределенные шаги отчета
+     * Метод, который прячет все шаги фрагмента под спойлер.
+     * @param originSteps - оригинальный набор шагов для отчета
+     * @return переопределенные шаги отчета
      */
     private List<StepResult> wrapFragment(List<StepResult> originSteps) {
         List<StepResult> newSteps = new ArrayList<>();
         for (int i=0; i < originSteps.size(); i++) {
             StepResult step = originSteps.get(i);
+            // Если шаг содержит "ФРАГМЕНТ" и следующий шаг существует
             if (step.getName().contains("ФРАГМЕНТ") && i+1 < originSteps.size()) {
                 i++;
                 long timeStop = step.getStop();
                 List<StepResult> subSteps = new ArrayList<>();
                 List<Status> statusList = new ArrayList<>();
-                //идем дальше по тесту и собираем все шаги фрагмента в отдельный список
+                // Идем дальше по тесту и собираем все шаги фрагмента в отдельный список
                 do {
                     StepResult subStep = originSteps.get(i);
+                    // Если имя подшага содержит имя текущего шага
                     if (subStep.getName().contains(step.getName())) {
                         timeStop = subStep.getStop();
                         break;
@@ -102,13 +121,13 @@ public class AllureLogger implements StepLifecycleListener, TestLifecycleListene
                         i++;
                     }
                 } while (i < originSteps.size());
-                //если есть фрагменты внутри фрагмента
+                // Если есть фрагменты внутри фрагмента
                 subSteps = wrapFragment(subSteps);
-                //таки все шаги фрагмента уйдут под спойлер (как саб-шаги)
+                // Все шаги фрагмента уйдут под спойлер (как саб-шаги)
                 step.setSteps(subSteps);
-                //ставим изменяем время конца шага, чтобы была сумма всех саб-шагов
+                // Меняем время конца шага, чтобы была сумма всех саб-шагов
                 step.setStop(timeStop);
-                //меняем статус шагу-фрагменту, если статус у одного из шагов не passed или не skipped
+                // Меняем статус шагу-фрагменту, если статус у одного из шагов не passed или не skipped
                 if (statusList.contains(Status.FAILED)) {
                     step.setStatus(Status.FAILED);
                 } else if (statusList.contains(Status.BROKEN)) {
