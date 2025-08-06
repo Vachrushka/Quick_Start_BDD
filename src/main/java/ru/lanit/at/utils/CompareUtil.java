@@ -5,9 +5,39 @@ import org.apache.commons.lang3.math.NumberUtils;
 import java.math.BigDecimal;
 
 /**
- * Created by Sorokin Boris on 21.01.2022.
+ * Utility class for comparing two values represented as strings.
+ *
+ * <p>Supports comparison of numeric values using {@link BigDecimal} as well
+ * as comparison of plain string values. The {@code operator} argument
+ * determines the type of comparison. Supported operators are:</p>
+ *
+ * <ul>
+ *   <li>{@code "равно"} or {@code "=="} – equality</li>
+ *   <li>{@code "не равно"} or {@code "!="} – inequality</li>
+ *   <li>{@code "содержит"} – {@link String#contains(CharSequence)}</li>
+ *   <li>{@code "не содержит"} – negation of contains</li>
+ *   <li>{@code "больше"} or {@code ">"} – numeric greater than</li>
+ *   <li>{@code "меньше"} or {@code "<"} – numeric less than</li>
+ * </ul>
+ *
+ * @author Sorokin Boris
+ * @version 1.0
+ * @since 2022-01-21
  */
 public class CompareUtil {
+
+    /**
+     * Compares two values represented as strings.
+     *
+     * <p>If both values are numeric (according to {@link NumberUtils#isParsable(String)}),
+     * numeric comparison is performed; otherwise string comparison is performed.</p>
+     *
+     * @param firstValue  the first value to compare
+     * @param secondValue the second value to compare
+     * @param operator    comparison operator; accepted values are described in {@link #compareStrings(String, String, String)}
+     * @return {@code true} if the comparison satisfies the specified operator, {@code false} otherwise
+     * @throws IllegalArgumentException if an unsupported operator is supplied
+     */
     public static boolean compare(String firstValue, String secondValue, String operator) {
         if (isNumeric(firstValue) && isNumeric(secondValue)) {
             return compareNumbers(firstValue, secondValue, operator);
@@ -16,6 +46,19 @@ public class CompareUtil {
         }
     }
 
+    /**
+     * Performs a string-based comparison according to the specified operator.
+     *
+     * <p>Supported operators are:</p>
+     * {@code "равно"} / {@code "=="}, {@code "не равно"} / {@code "!="},
+     * {@code "содержит"}, {@code "не содержит"}.
+     *
+     * @param firstValue  the first string
+     * @param secondValue the second string
+     * @param operator    comparison operator
+     * @return {@code true} if the condition is satisfied
+     * @throws IllegalArgumentException if {@code operator} is not one of the supported values
+     */
     private static boolean compareStrings(String firstValue, String secondValue, String operator) {
         switch (operator.toLowerCase()) {
             case "равно":
@@ -34,6 +77,19 @@ public class CompareUtil {
         }
     }
 
+    /**
+     * Performs a numeric comparison of two string representations of numbers.
+     *
+     * <p>Supported operators are:</p>
+     * {@code "равно"} / {@code "=="}, {@code "не равно"} / {@code "!="},
+     * {@code "больше"} / {@code ">"}, {@code "меньше"} / {@code "<"}.
+     *
+     * @param firstValue  string representation of the first number
+     * @param secondValue string representation of the second number
+     * @param operator    comparison operator
+     * @return {@code true} if the numeric comparison satisfies the operator
+     * @throws IllegalArgumentException if {@code operator} is not supported
+     */
     private static boolean compareNumbers(String firstValue, String secondValue, String operator) {
         BigDecimal number1 = new BigDecimal(firstValue);
         BigDecimal number2 = new BigDecimal(secondValue);
@@ -56,6 +112,12 @@ public class CompareUtil {
         }
     }
 
+    /**
+     * Checks whether the given string can be parsed as a number.
+     *
+     * @param strNum the string to check
+     * @return {@code true} if {@code strNum} is parsable as a number, {@code false} otherwise
+     */
     private static boolean isNumeric(String strNum) {
         return NumberUtils.isParsable(strNum);
     }
